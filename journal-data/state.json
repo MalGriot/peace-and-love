@@ -24,6 +24,10 @@
       "p-pp-09603": {
         "count": 1,
         "lastEntryIndex": 9
+      },
+      "p-pp-09334": {
+        "count": 1,
+        "lastEntryIndex": 11
       }
     },
     "quotes": {
@@ -40,8 +44,8 @@
         "lastEntryIndex": 2
       },
       "q-create-work-return": {
-        "count": 1,
-        "lastEntryIndex": 3
+        "count": 2,
+        "lastEntryIndex": 11
       },
       "q-pause-before-verse": {
         "count": 1,
@@ -93,11 +97,6 @@
   },
   "recent_themes": [
     [
-      "poetry",
-      "language",
-      "vision"
-    ],
-    [
       "hosting",
       "personality",
       "playful"
@@ -110,7 +109,13 @@
       "work ethic",
       "honesty",
       "craft"
+    ],
+    [
+      "craft",
+      "purpose",
+      "music",
+      "poetry"
     ]
   ],
-  "entry_count": 11
+  "entry_count": 12
 }
