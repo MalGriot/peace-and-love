@@ -28,6 +28,10 @@
       "p-pp-09334": {
         "count": 1,
         "lastEntryIndex": 11
+      },
+      "p-studio-headphones": {
+        "count": 1,
+        "lastEntryIndex": 12
       }
     },
     "quotes": {
@@ -40,8 +44,8 @@
         "lastEntryIndex": 1
       },
       "q-entertainers": {
-        "count": 1,
-        "lastEntryIndex": 2
+        "count": 2,
+        "lastEntryIndex": 12
       },
       "q-create-work-return": {
         "count": 2,
@@ -84,6 +88,10 @@
       "call-of-the-jungle": {
         "count": 1,
         "lastEntryIndex": 7
+      },
+      "breathe-love-deep": {
+        "count": 1,
+        "lastEntryIndex": 12
       }
     },
     "songs": {
@@ -96,11 +104,6 @@
     "pinterest": {}
   },
   "recent_themes": [
-    [
-      "hosting",
-      "personality",
-      "playful"
-    ],
     [
       "poetry",
       "language"
@@ -115,7 +118,12 @@
       "purpose",
       "music",
       "poetry"
+    ],
+    [
+      "live",
+      "performance",
+      "energy"
     ]
   ],
-  "entry_count": 12
+  "entry_count": 13
 }
