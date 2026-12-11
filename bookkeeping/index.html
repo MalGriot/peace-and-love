@@ -592,9 +592,11 @@
     async function call(action, extra){
       const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 30000);
       try {
-        const res = await fetch(cfg.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action, code: cfg.code }, extra || {})), signal: ctl.signal, redirect: 'follow' });
-        const j = await res.json();
-        if (!j || j.ok !== true) throw new Error(j && j.error === 'not authorized' ? 'auth' : 'bridge');
+        let res;
+        try { res = await fetch(cfg.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action, code: cfg.code }, extra || {})), signal: ctl.signal, redirect: 'follow' }); }
+        catch (e) { throw new Error(navigator.onLine === false ? 'offline' : 'blocked'); }
+        let j; try { j = JSON.parse(await res.text()); } catch (e) { throw new Error('notjson'); }
+        if (!j || j.ok !== true) throw new Error(j && j.error === 'not authorized' ? 'auth' : j && j.error === 'server error' ? 'server' : 'bridge');
         if (typeof j.sheetUrl === 'string' && SHEET_RE.test(j.sheetUrl)) { cfg.sheetUrl = j.sheetUrl; save(); }
         return j;
       } finally { clearTimeout(to); }
@@ -603,7 +605,14 @@
       method: r.method || '', cat: r.cat, conf: r.conf, status: r.status, reason: r.status === 'review' ? (r.reason || '') : '', flag: r.status === 'review' ? (r.flag || '') : '',
       excluded: !!r.excluded, source: r.src.length ? r.src.map(x => x.label).join(' + ') : (r.sourceText || ''), photo: r.photoUrl || '', match: r.match || '' });
     function setState(s, msg){ state = s; errMsg = msg || ''; document.querySelectorAll('[data-dot]').forEach(d => d.className = 'dot ' + (s === 'ok' ? 'ok' : s === 'busy' ? 'busy' : s === 'err' ? 'err' : '')); if (document.getElementById('sheetDlg').open) panel(); }
-    const fail = e => { setState('err', e && e.message === 'auth' ? 'The access code was not accepted.' : 'Could not reach the sheet. Changes are kept here and will be sent when it\'s back.'); };
+    const FAIL = {
+      auth: 'The access code was not accepted. Check it matches ACCESS_CODE in Apps Script (Project Settings → Script properties).',
+      blocked: 'Google didn\'t let the app in. In Apps Script: Deploy → Manage deployments → edit → set "Who has access" to Anyone (not "Anyone with a Google account"), then Deploy.',
+      notjson: 'That link didn\'t answer like the sheet script. Use the Web app URL ending in /exec, not the editor link.',
+      server: 'The sheet script hit an error. In Apps Script, run "setup" once, then Deploy → Manage deployments → edit → Version: New version → Deploy.',
+      offline: 'This device is offline. Changes are kept here and will be sent when it\'s back.'
+    };
+    const fail = e => { setState('err', FAIL[e && e.message] || 'Could not reach the sheet. Changes are kept here and will be sent when it\'s back.'); };
 
     // push local changes (debounced)
     function changed(){ if (!connected() || quiet) return; clearTimeout(timer); timer = setTimeout(flush, 700); }
