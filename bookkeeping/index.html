@@ -577,7 +577,7 @@
   // The sheet is the shared copy of the ledger. Every change here is written to it, and
   // opening the app (or coming back to it) pulls the latest, including edits made in the sheet.
   // BRIDGE_URL can be filled in after deploying apps-script/Code.gs; the access code is never stored in this file.
-  const BRIDGE_URL = '';
+  const BRIDGE_URL = 'https://script.google.com/macros/s/AKfycbwHWm-deVu1vzTtc57COdATSxbQzA_GNelblDEoeKZ-kUp10CU2qJVec__ja_zkatgoWw/exec'; // not secret: useless without the access code
   const Sheet = (() => {
     const BRIDGE_RE = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]{20,200}\/exec$/;
     const SHEET_RE = /^https:\/\/docs\.google\.com\/spreadsheets\/d\/[\w-]{20,100}(\/[\w?=&#.\-]*)?$/;
