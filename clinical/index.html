@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Session Notes · OT For Kidz demo (fictional child)</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#4E2443">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Notes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#F6F1EA;--panel:#fff;--ink:#2B1D16;--ink-2:#6B5A50;--line:#E7DED3;--plum:#4E2443;--plum-d:#3B1A33;--clay:#A84A2A;
+    --hi:#E2F2E5;--hi-i:#23683A;--md:#FFF1D3;--md-i:#8A5A00;--blue:#2F6FB5}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.55 "Figtree",system-ui,sans-serif}
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  .boundary{background:#2B1D16;color:#FBF5EC;font-size:.88rem;padding:10px 22px}
+  .boundary b{color:#F2B33D}
+  .top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:16px 22px;background:var(--panel);border-bottom:1px solid var(--line)}
+  .brand{font-weight:700;font-size:1.1rem}.brand small{display:block;font-weight:500;font-size:.8rem;color:var(--ink-2)}
+  .btn{border:0;border-radius:999px;padding:9px 16px;font-weight:600;background:var(--plum);color:#fff;min-height:40px}
+  .btn:hover{background:var(--plum-d)} .btn:disabled{opacity:.45;cursor:default}
+  .btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+  .btn.small{padding:6px 12px;min-height:32px;font-size:.85rem}
+  .btn.ok{background:#23683A} .btn.ok:hover{background:#1B5530}
+  .steps{display:flex;gap:6px;flex-wrap:wrap;padding:12px 22px 0}
+  .steps span{font-size:.8rem;font-weight:600;padding:5px 12px;border-radius:999px;background:#EFE7DC;color:var(--ink-2)}
+  .steps span.on{background:var(--plum);color:#fff} .steps span.did{background:var(--hi);color:var(--hi-i)}
+  main{display:grid;gap:18px;padding:14px 22px 40px;max-width:1240px;margin:0 auto}
+  @media(min-width:1000px){main{grid-template-columns:300px 1fr}}
+  main>*{min-width:0}
+  h2{font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2);margin:0 0 12px}
+  .panel{background:var(--panel);border-radius:18px;padding:18px;border:1px solid var(--line);margin-bottom:18px}
+  .muted{color:var(--ink-2)}
+  /* child card */
+  .child{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+  .avatar{width:48px;height:48px;border-radius:50%;background:#F7DED2;color:var(--plum);display:grid;place-items:center;font-weight:700}
+  .child b{display:block}.child span{font-size:.82rem;color:var(--ink-2)}
+  .goals{margin:0;padding-left:20px;font-size:.88rem}.goals li{margin:6px 0}
+  .tag{display:inline-block;font-size:.7rem;font-weight:700;letter-spacing:.04em;padding:2px 8px;border-radius:999px;background:#EFE7DC;color:var(--ink-2);vertical-align:middle}
+  details.flow{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px;font-size:.88rem}
+  details.flow summary{font-weight:600;cursor:pointer}
+  details.flow ol{padding-left:18px;margin:8px 0 0}
+  /* dictation */
+  textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:12px;background:#FFFCF8;resize:vertical}
+  textarea:focus,input:focus,select:focus{outline:3px solid rgba(47,111,181,.35);outline-offset:1px}
+  #dict{min-height:220px;font-size:1rem}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .hint{font-size:.82rem;color:var(--ink-2);margin:8px 0 12px}
+  .rules{display:grid;gap:4px;font-size:.84rem;color:var(--hi-i);font-weight:600;margin:12px 0 0}
+  /* draft */
+  .meta{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:14px}
+  @media(min-width:760px){.meta{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  .meta label{display:grid;gap:4px;font-size:.75rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-2)}
+  .meta input,.meta select{border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;font-size:.95rem;text-transform:none;letter-spacing:0;font-weight:500;color:var(--ink);min-width:0;width:100%}
+  .meta .miss input,.meta .miss select{border-color:#E3A91C;background:var(--md)}
+  .sec{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;background:#fff}
+  .sec.miss{border-color:#E3A91C;background:#FFFAEE}
+  .sec h3{margin:0 0 6px;font-size:.92rem;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .flag{font-size:.72rem;font-weight:700;color:var(--md-i);background:var(--md);padding:2px 8px;border-radius:999px}
+  .sec textarea{min-height:60px;overflow:hidden;resize:none;background:#fff;border-color:#EFE7DC}
+  .sec.miss textarea{border-color:#E3A91C}
+  .src{margin-top:6px;font-size:.8rem}
+  .src summary{color:var(--blue);cursor:pointer}
+  .src q{display:block;margin:4px 0 0;padding:4px 8px;border-left:3px solid #F2B33D;background:#FFFCF3;color:var(--ink-2);quotes:none}
+  .quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .approve-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+  .gaps{font-size:.88rem;font-weight:600;color:var(--md-i)}
+  .gaps.none{color:var(--hi-i)}
+  .signed{background:var(--hi);color:var(--hi-i);border-radius:12px;padding:10px 14px;font-weight:600;font-size:.9rem;margin-bottom:12px}
+  .locked textarea,.locked input,.locked select{background:#F8F5F0;pointer-events:none}
+  .log{list-style:none;padding:0;margin:10px 0 0;font-size:.88rem}
+  .log li{border-top:1px solid var(--line);padding:8px 0;display:flex;justify-content:space-between;gap:10px}
+  .hidden{display:none!important}
+  .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#2B1D16;color:#fff;padding:10px 16px;border-radius:999px;font-size:.9rem;opacity:0;transition:opacity .2s;pointer-events:none;z-index:40}
+  .toast.on{opacity:1}
+  .mbar{display:none}
+  @media(max-width:759px){
+    body{padding-bottom:88px}
+    .top{padding:12px 16px} main{padding:12px 12px 30px} .panel{padding:14px;border-radius:16px} .boundary{padding:10px 16px;font-size:.82rem}
+    .steps{padding:10px 12px 0}
+    .mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(246,241,234,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line)}
+    .mbar .btn{flex:1;min-height:54px;border-radius:14px;font-size:1.02rem}
+    .side{order:2}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="boundary"><b>Fictional demo.</b> Maya T. is an invented child and every detail here is made up. The draft is built only from what you say: anything missing is flagged, never guessed. <b>Nothing is saved or sent anywhere</b>, and nothing exports until you approve it. Please don't dictate about real children here.</div>
+<header class="top">
+  <div class="brand">Session Notes <small>Clinical documentation assistant · demo for OT For Kidz</small></div>
+  <button class="btn ghost" id="newNote">New note</button>
+</header>
+<div class="steps" aria-label="Progress"><span id="st1" class="on">1 · Dictate</span><span id="st2">2 · Review the draft</span><span id="st3">3 · Approve &amp; export</span></div>
+
+<main>
+  <aside class="side">
+    <div class="panel">
+      <h2>Child <span class="tag">fictional</span></h2>
+      <div class="child"><div class="avatar" aria-hidden="true">MT</div><div><b>Maya T.</b><span>5 years, 2 months · preschool contract, seen at clinic · 2x weekly, 45 min</span></div></div>
+      <h2 style="margin-top:14px">Goals</h2>
+      <ol class="goals">
+        <li><b>Grasp.</b> Functional tripod grasp on a short crayon, 3 of 4 trials, no more than 1 verbal cue.</li>
+        <li><b>Shape copying.</b> Copy a circle, cross and square with recognizable form, 4 of 5 trials.</li>
+        <li><b>Transitions.</b> Move between activities with a visual schedule, no more than 2 prompts, 3 of 4 sessions.</li>
+      </ol>
+    </div>
+    <div class="panel">
+      <h2>Other workflows</h2>
+      <p class="muted" style="font-size:.86rem;margin:0">Kept separate from daily notes. Outlines only for now: they'd be built from your real templates.</p>
+      <details class="flow"><summary>Evaluation report</summary><ol>
+        <li>Reason for referral</li><li>Background and history (from intake, never invented)</li><li>Clinical observations</li>
+        <li>Standardized scores (entered by you, never generated)</li><li>Sensory processing findings</li><li>Interpretation (you lead, the tool helps with wording)</li>
+        <li>Recommendations and frequency</li><li>Goals</li></ol>
+        <p class="muted" style="margin:8px 0 0">Reuse: start from a past report's structure for the same evaluation type, never its child-specific content.</p></details>
+      <details class="flow"><summary>Annual IEP / progress report</summary><ol>
+        <li>Pulls the year's approved session notes, goal by goal</li><li>Progress summary per goal (you edit)</li>
+        <li>Status: met, progressing, not met</li><li>Recommended goals for next year</li><li>Mapped into the required form fields</li></ol></details>
+    </div>
+    <div class="panel">
+      <h2>Approved notes</h2>
+      <p class="muted" id="logEmpty" style="font-size:.86rem;margin:0">None yet. Approved notes collect here and in the Word file, under the month.</p>
+      <ul class="log" id="log"></ul>
+      <button class="btn ghost small hidden" id="wordAll" style="margin-top:10px">Download Word file (all approved)</button>
+    </div>
+  </aside>
+
+  <section>
+    <div class="panel" id="dictPanel">
+      <h2>Dictate the session</h2>
+      <label for="dict" class="hidden">Dictation</label>
+      <textarea id="dict" maxlength="6000" placeholder="Talk the way you would right after a session. Use Wispr Flow, or the microphone on your phone's keyboard, and the words land here."></textarea>
+      <p class="hint">Tip: start a section with a label like "Fine motor:" or "Plan for next time:" and it will be placed there. Otherwise it's sorted by what you say.</p>
+      <div class="row">
+        <button class="btn" id="draftBtn">Draft the note</button>
+        <button class="btn ghost" id="sampleBtn">Play the sample dictation</button>
+        <button class="btn ghost small" id="clearBtn">Clear</button>
+      </div>
+      <div class="rules"><span>✓ Uses only what you said</span><span>✓ Flags what's missing instead of guessing</span><span>✓ Nothing exports until you approve</span></div>
+    </div>
+
+    <div class="panel hidden" id="draftPanel">
+      <h2>Draft note · review and fill the gaps</h2>
+      <div id="signed" class="signed hidden"></div>
+      <div id="draftBody"></div>
+      <div class="approve-bar" id="approveBar">
+        <button class="btn ok" id="approveBtn" disabled>Approve and sign</button>
+        <span class="gaps" id="gaps"></span>
+      </div>
+      <div class="row hidden" id="exportBar" style="margin-top:12px">
+        <button class="btn" id="wordBtn">Download Word file</button>
+        <button class="btn ghost" id="copyBtn">Copy text for the school system</button>
+      </div>
+      <p class="muted" style="font-size:.8rem;margin:12px 0 0">In this demo, sorting your words into sections happens with simple rules on this device. A real version would use an AI model only through a vendor covered by a signed business associate agreement (BAA), with the same rules: your words only, gaps flagged, you approve.</p>
+    </div>
+  </section>
+</main>
+<div class="mbar"><button class="btn" id="mAction">Draft the note</button></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const THERAPIST = 'Demo Therapist, OTR/L';
+  const SAMPLE = `Session note for Maya T., today. She was present and on time. We worked on all three goals.
+
+Started with ten minutes on the platform swing for linear vestibular input before tabletop. She came in a bit dysregulated after school, crying at the door, but settled after about three minutes on the swing.
+
+Fine motor: used short broken crayons and a slant board. Tripod grasp in three out of four trials, needed one verbal cue on the second trial. That's an improvement from last week.
+
+Visual-motor: copying shapes. Circle and cross were recognizable all five trials. Square was recognizable in two of five, corners rounded, she kept going over the lines.
+
+Transitions: used her visual schedule with three pictures. Needed two prompts moving from swing to table and one prompt moving to cleanup.
+
+Plan for next time: keep the slant board, start diagonal lines as a pre-square skill, and try a two-minute timer warning before transitions.`;
+
+  // ---------- turning words into a draft (rules only; nothing is invented) ----------
+  const NUMS = {one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,fifteen:15,twenty:20,thirty:30,'forty-five':45,'forty five':45,sixty:60};
+  const num = t => t.replace(/\b(forty[- ]five|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|sixty)\b/gi, m => NUMS[m.toLowerCase()] ?? m);
+  const tidy = t => num(t)
+    .replace(/\b(\d+)\s+(?:out\s+)?of\s+(\d+)\b/gi, '$1/$2')
+    .replace(/\ball\s+(\d+)\s+trials\b/gi, '$1/$1 trials')
+    .replace(/\s+/g, ' ').trim()
+    .replace(/^./, c => c.toUpperCase());
+  const LABELS = [[/^(fine[- ]motor|grasp)\s*:\s*/i,'g1'],[/^(visual[- ]motor|shapes?|shape copying)\s*:\s*/i,'g2'],[/^(transitions?)\s*:\s*/i,'g3'],
+    [/^(sensory|regulation|sensory and regulation)\s*:\s*/i,'sensory'],[/^(caregiver|parent|teacher|communication)\s*:\s*/i,'comm'],[/^(plan(?: for next (?:time|session))?|next time)\s*:\s*/i,'plan']];
+  function classify(s){
+    if (/session note|\bpresent\b|\babsent\b|\blate\b|\bon time\b|no[- ]show|cancel+ed|worked on (all|goals?)|minute session|session (was|lasted|ran)/i.test(s)) return 'head';
+    if (/\bplan\b|next (time|session|week)/i.test(s)) return 'plan';
+    if (/\b(mom|mother|dad|father|parent|caregiver|grand(ma|mother|pa)|teacher|aide|nanny)\b|\b(told|spoke|talked|emailed|called|texted)\b|home program/i.test(s)) return 'comm';
+    if (/grasp|crayon|pencil|fine[- ]motor|scissor|cutting/i.test(s)) return 'g1';
+    if (/shape|copy|circle|square|cross|triangle|visual[- ]motor|diagonal/i.test(s)) return 'g2';
+    if (/transition|schedule|prompt/i.test(s)) return 'g3';
+    if (/swing|vestibular|sensory|regulat|cry|cried|calm|settled|meltdown|upset|proprioceptive|trampoline|crash/i.test(s)) return 'sensory';
+    return null;
+  }
+  function draft(text){
+    const out = {head:[], g1:[], g2:[], g3:[], sensory:[], comm:[], plan:[], other:[], acts:[]};
+    text.split(/\n+/).map(p => p.trim()).filter(Boolean).forEach(p => {
+      let label = null;
+      for (const [re, k] of LABELS) if (re.test(p)) { label = k; p = p.replace(re, ''); break; }
+      p.split(/(?<=[.!?])(?<!\b(?:Dr|Mr|Mrs|Ms|St|approx|[A-Z])\.)\s+/).map(x => x.trim()).filter(Boolean).forEach(s => { // initials like "Maya T." don't end a sentence
+        const k = label || classify(s) || 'other'; // unlabeled and unclear: flag it, don't guess
+        out[k].push(s);
+        const m = s.match(/\b(started with|used|tried|practiced|worked on|did|copying)\b(.*)/i);
+        if (m && k !== 'head' && k !== 'plan') out.acts.push(tidy(m[0].split(/,\s*(?:needed|but|she|he|and she|and he)\b/i)[0].replace(/[.!?]+$/, '')));
+      });
+    });
+    const head = out.head.join(' ');
+    const att = /\babsent\b|no[- ]show|cancel+ed/i.test(head) ? 'Absent' : /\blate\b/i.test(head) ? 'Present, late' : /\bpresent\b|\bon time\b/i.test(head) ? (/\bon time\b/i.test(head) ? 'Present, on time' : 'Present') : '';
+    const len = (num(text).match(/\b(\d{2})[- ]?minute session\b|\bsession (?:was|lasted|ran) (?:about )?(\d{2}) ?min/i) || []).slice(1).find(Boolean) || '';
+    const goals = /all (3|three) goals/i.test(head) ? [1,2,3] : [1,2,3].filter(n => out['g'+n].length);
+    return { out, att, len, goals };
+  }
+
+  // ---------- state ----------
+  let note = null, approved = [], typing = false;
+  const SECTIONS = [
+    {k:'acts', label:'Activities and interventions', miss:'no activities recorded'},
+    {k:'g1', label:'Goal 1 · Grasp', goal:1, miss:'no performance recorded for goal 1'},
+    {k:'g2', label:'Goal 2 · Shape copying', goal:2, miss:'no performance recorded for goal 2'},
+    {k:'g3', label:'Goal 3 · Transitions', goal:3, miss:'no performance recorded for goal 3'},
+    {k:'sensory', label:'Sensory and regulation', miss:'no sensory or regulation observations recorded', quick:['None noted this session']},
+    {k:'comm', label:'Caregiver / teacher communication', miss:'no caregiver or teacher communication recorded', quick:['No communication this session','Brief check-in with caregiver at pickup']},
+    {k:'plan', label:'Plan for next session', miss:'no plan recorded'},
+  ];
+  const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
+  const fmtDate = iso => { const [y,m,d] = iso.split('-').map(Number); return new Date(y, m-1, d).toLocaleDateString('en-US', {month:'long', day:'numeric', year:'numeric'}); };
+  const monthOf = iso => { const [y,m] = iso.split('-').map(Number); return new Date(y, m-1, 1).toLocaleDateString('en-US', {month:'long', year:'numeric'}); };
+
+  function build(){
+    const text = $('dict').value.trim();
+    if (!text) { $('dict').focus(); toast('Dictate or type the session first.'); return; }
+    const d = draft(text);
+    note = { date: today(), len: d.len, setting: 'Clinic', att: d.att, goals: d.goals, sec: {}, src: {}, extra: d.out.other, approvedAt: null };
+    SECTIONS.forEach(s => {
+      const lines = s.k === 'acts' ? d.out.acts : d.out[s.k];
+      const needed = !s.goal || d.goals.includes(s.goal);
+      note.src[s.k] = s.k === 'acts' ? [] : d.out[s.k].slice();
+      note.sec[s.k] = needed ? (s.k === 'acts' ? lines.map((x, i) => i ? x.charAt(0).toLowerCase() + x.slice(1) : x).join('; ') + (lines.length ? '.' : '') : lines.map(tidy).join(' ')) : null;
+    });
+    if (note.sec.acts) note.src.acts = [...new Set([].concat(d.out.sensory, d.out.g1, d.out.g2, d.out.g3).filter(s => /\b(started with|used|tried|practiced|worked on|did|copying)\b/i.test(s)))];
+    $('draftPanel').classList.remove('hidden'); // visible first, so text boxes can measure their height
+    renderDraft();
+    $('draftPanel').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'start'});
+    stage(2);
+  }
+
+  function gapsLeft(){
+    if (!note) return [];
+    const g = [];
+    if (!note.len) g.push('session length');
+    if (!note.att) g.push('attendance');
+    if (!note.goals.length) g.push('goals addressed');
+    SECTIONS.forEach(s => { if (note.sec[s.k] !== null && !String(note.sec[s.k]).trim()) g.push(s.label.toLowerCase()); });
+    return g;
+  }
+
+  function renderDraft(){
+    const locked = !!note.approvedAt;
+    const meta = `<div class="meta ${locked ? 'locked' : ''}">
+      <label>Date<input type="date" data-f="date" value="${esc(note.date)}" max="2030-12-31" min="2020-01-01"></label>
+      <label class="${note.len ? '' : 'miss'}">Session length ${note.len ? '' : '<span class="flag">MISSING</span>'}<select data-f="len"><option value="">Not said</option>${[30,45,60].map(n => `<option value="${n}" ${String(n)===String(note.len)?'selected':''}>${n} minutes</option>`).join('')}</select></label>
+      <label>Setting<select data-f="setting">${['Clinic','School','Home','Teletherapy'].map(o => `<option ${o===note.setting?'selected':''}>${o}</option>`).join('')}</select></label>
+      <label class="${note.att ? '' : 'miss'}">Attendance ${note.att ? '' : '<span class="flag">MISSING</span>'}<select data-f="att"><option value="">Not said</option>${['Present, on time','Present','Present, late','Absent','Make-up session'].map(o => `<option ${o===note.att?'selected':''}>${o}</option>`).join('')}</select></label>
+    </div>
+    <div class="sec"><h3>Goals addressed</h3><div class="row">${[1,2,3].map(n => `<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-goal="${n}" ${note.goals.includes(n)?'checked':''} ${locked?'disabled':''}> Goal ${n}</label>`).join('')}</div></div>`;
+    const secs = SECTIONS.filter(s => note.sec[s.k] !== null).map(s => {
+      const v = note.sec[s.k], miss = !String(v).trim();
+      return `<div class="sec ${miss ? 'miss' : ''} ${locked ? 'locked' : ''}">
+        <h3>${esc(s.label)} ${miss ? `<span class="flag">MISSING: ${esc(s.miss)}</span>` : ''}</h3>
+        <label class="hidden" for="t-${s.k}">${esc(s.label)}</label>
+        <textarea id="t-${s.k}" data-sec="${s.k}" rows="${Math.max(2, Math.ceil(String(v).length / 70))}" maxlength="2000" placeholder="${miss ? 'Not in your dictation. Type it here, or pick an option below.' : ''}">${esc(v)}</textarea>
+        ${miss && s.quick && !locked ? `<div class="quick">${s.quick.map(q => `<button class="btn ghost small" data-quick="${s.k}" data-v="${esc(q)}">${esc(q)}</button>`).join('')}</div>` : ''}
+        ${note.src[s.k] && note.src[s.k].length ? `<details class="src"><summary>From your words (${note.src[s.k].length})</summary>${note.src[s.k].map(q => `<q>“${esc(q)}”</q>`).join('')}</details>` : ''}
+      </div>`;
+    }).join('');
+    const extra = note.extra.length ? `<div class="sec miss"><h3>Said but not placed <span class="flag">please check</span></h3><p class="muted" style="margin:0 0 6px;font-size:.85rem">These sentences didn't clearly belong to a section, so they weren't put in the note. Copy anything you need into the right box above.</p>${note.extra.map(q => `<q style="display:block;padding:4px 8px;border-left:3px solid #F2B33D;background:#FFFCF3">“${esc(q)}”</q>`).join('')}</div>` : '';
+    $('draftBody').innerHTML = meta + secs + extra;
+    $('draftBody').querySelectorAll('textarea').forEach(grow);
+    updateGaps();
+  }
+
+  function grow(t){ t.style.height = 'auto'; t.style.height = (t.scrollHeight + 4) + 'px'; }
+  function updateGaps(){
+    const g = gapsLeft(), locked = !!note.approvedAt;
+    $('approveBtn').disabled = !!g.length || locked;
+    $('approveBtn').textContent = g.length ? `Approve and sign (${g.length} gap${g.length>1?'s':''} left)` : 'Approve and sign';
+    $('gaps').className = 'gaps' + (g.length ? '' : ' none');
+    $('gaps').textContent = locked ? '' : g.length ? 'Still missing: ' + g.join(', ') + '.' : 'Nothing missing. Read it over, then approve.';
+    $('approveBar').classList.toggle('hidden', locked);
+    $('exportBar').classList.toggle('hidden', !locked);
+    mbar();
+  }
+
+  document.addEventListener('input', e => {
+    if (!note || note.approvedAt) return;
+    const t = e.target;
+    if (t.dataset.sec) { grow(t); note.sec[t.dataset.sec] = t.value; const card = t.closest('.sec'), miss = !t.value.trim(); if (card.classList.contains('miss') !== miss) { renderDraft(); const n = $('t-' + t.dataset.sec); n.focus(); n.setSelectionRange(n.value.length, n.value.length); } else updateGaps(); }
+  });
+  document.addEventListener('change', e => {
+    if (!note || note.approvedAt) return;
+    const t = e.target;
+    if (t.dataset.f) { const v = t.value; if (t.dataset.f === 'date' && !/^20[23]\d-\d\d-\d\d$/.test(v)) return; note[t.dataset.f] = v; renderDraft(); }
+    if (t.dataset.goal) { const n = +t.dataset.goal; note.goals = t.checked ? [...new Set([...note.goals, n])].sort() : note.goals.filter(x => x !== n);
+      const s = 'g' + n; if (t.checked && note.sec[s] === null) note.sec[s] = ''; if (!t.checked) note.sec[s] = null; renderDraft(); }
+  });
+
+  // ---------- approve & export ----------
+  function plain(n){
+    const L = [`Maya T. (fictional) · Session note`, `Date: ${fmtDate(n.date)}   Session length: ${n.len} minutes   Setting: ${n.setting}   Attendance: ${n.att}`, `Goals addressed: ${n.goals.join(', ')}`, ''];
+    SECTIONS.forEach(s => { if (n.sec[s.k] !== null) L.push(`${s.label}: ${String(n.sec[s.k]).trim()}`); });
+    L.push('', `Approved and signed: ${THERAPIST}, ${n.approvedAt}`);
+    return L.join('\n');
+  }
+  function wordDoc(list){
+    const byMonth = {};
+    list.slice().sort((a,b) => a.date < b.date ? -1 : 1).forEach(n => (byMonth[monthOf(n.date)] = byMonth[monthOf(n.date)] || []).push(n));
+    const body = Object.entries(byMonth).map(([m, ns]) => `<h2>${esc(m)}</h2>` + ns.map(n => `
+      <h3>${esc(fmtDate(n.date))}</h3>
+      <p><b>Session length:</b> ${esc(n.len)} minutes &nbsp; <b>Setting:</b> ${esc(n.setting)} &nbsp; <b>Attendance:</b> ${esc(n.att)}<br><b>Goals addressed:</b> ${esc(n.goals.join(', '))}</p>
+      ${SECTIONS.filter(s => n.sec[s.k] !== null).map(s => `<p><b>${esc(s.label)}:</b> ${esc(String(n.sec[s.k]).trim())}</p>`).join('')}
+      <p><i>Approved and signed: ${esc(THERAPIST)}, ${esc(n.approvedAt)}</i></p><hr>`).join('')).join('');
+    const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>Maya T. session notes</title>
+      <style>body{font-family:Calibri,Arial,sans-serif;font-size:11pt} h1{font-size:16pt} h2{font-size:13pt;color:#4E2443;border-bottom:1px solid #ccc} h3{font-size:11.5pt;margin-bottom:2pt}</style></head>
+      <body><h1>Maya T. · Session notes</h1><p><i>FICTIONAL DEMO RECORD. Not a real child.</i></p>${body}</body></html>`;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['﻿', html], {type:'application/msword'}));
+    a.download = 'maya-t-session-notes-DEMO.doc'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  $('approveBtn').onclick = () => {
+    if (gapsLeft().length || !note) return;
+    note.approvedAt = new Date().toLocaleString('en-US', {month:'short', day:'numeric', year:'numeric', hour:'numeric', minute:'2-digit'});
+    approved.push(JSON.parse(JSON.stringify(note)));
+    $('signed').textContent = `✓ Approved and signed by ${THERAPIST} · ${note.approvedAt}. Locked. Start a new note to change anything.`;
+    $('signed').classList.remove('hidden');
+    renderDraft(); renderLog(); stage(3); toast('Approved. Ready to export.');
+  };
+  $('wordBtn').onclick = () => wordDoc(approved);
+  $('wordAll').onclick = () => wordDoc(approved);
+  $('copyBtn').onclick = async () => {
+    const t = plain(note);
+    try { await navigator.clipboard.writeText(t); toast('Copied. Paste it into the school system.'); }
+    catch { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); toast('Copied.'); }
+  };
+  function renderLog(){
+    $('logEmpty').classList.toggle('hidden', approved.length > 0);
+    $('wordAll').classList.toggle('hidden', !approved.length);
+    $('log').innerHTML = approved.map(n => `<li><span>${esc(fmtDate(n.date))}</span><span class="muted">${esc(n.len)} min · goals ${esc(n.goals.join(', '))}</span></li>`).join('');
+  }
+
+  // ---------- dictation helpers ----------
+  $('sampleBtn').onclick = async () => {
+    if (typing) return; typing = true;
+    const ta = $('dict'); ta.value = ''; ta.focus();
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) ta.value = SAMPLE;
+    else { const words = SAMPLE.split(/(\s+)/); for (let i = 0; i < words.length; i += 3) { ta.value += words.slice(i, i+3).join(''); ta.scrollTop = ta.scrollHeight; await new Promise(r => setTimeout(r, 28)); } }
+    typing = false; mbar();
+  };
+  $('clearBtn').onclick = () => { $('dict').value = ''; $('dict').focus(); mbar(); };
+  $('draftBtn').onclick = build;
+  $('newNote').onclick = () => {
+    if (note && !note.approvedAt && !confirm('Discard this unapproved draft?')) return;
+    note = null; $('dict').value = ''; $('draftPanel').classList.add('hidden'); $('signed').classList.add('hidden'); stage(1); window.scrollTo(0, 0);
+  };
+  $('dict').addEventListener('input', mbar);
+
+  // ---------- stage + phone action bar ----------
+  let cur = 1;
+  function stage(n){ cur = n; [1,2,3].forEach(i => { $('st'+i).className = i === n ? 'on' : i < n ? 'did' : ''; }); mbar(); }
+  function mbar(){
+    const b = $('mAction');
+    if (cur === 1 || !note) { b.textContent = 'Draft the note'; b.disabled = !$('dict').value.trim(); b.className = 'btn'; b.onclick = build; }
+    else if (!note.approvedAt) { const g = gapsLeft().length; b.textContent = g ? `Fill ${g} gap${g>1?'s':''} to approve` : 'Approve and sign'; b.disabled = false; b.className = g ? 'btn ghost' : 'btn ok';
+      b.onclick = () => { if (g) { const m = document.querySelector('.miss select, .sec.miss textarea'); if (m) { m.scrollIntoView({block:'center'}); m.focus(); } } else $('approveBtn').click(); }; }
+    else { b.textContent = 'Download Word file'; b.disabled = false; b.className = 'btn'; b.onclick = () => wordDoc(approved); }
+  }
+  document.addEventListener('click', e => {
+    const q = e.target.closest('[data-quick]'); if (!q || !note || note.approvedAt) return;
+    note.sec[q.dataset.quick] = q.dataset.v; renderDraft();
+  });
+  let tt; function toast(m){ const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2200); }
+  window.__draftForTest = draft;
+  stage(1);
+})();
+</script>
+</body>
+</html>
