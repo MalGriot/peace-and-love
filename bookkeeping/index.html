@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Receipt Reader · OT For Kidz demo (fictional data)</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#A84A2A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Receipts">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Courier+Prime&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#F6F1EA;--panel:#fff;--ink:#2B1D16;--ink-2:#6B5A50;--line:#E7DED3;--clay:#A84A2A;--clay-d:#8C3B20;
+    --hi:#E2F2E5;--hi-i:#23683A;--md:#FFF1D3;--md-i:#8A5A00;--lo:#FBE3DD;--lo-i:#9B2C17;--blue:#2F6FB5}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 "Figtree",system-ui,sans-serif}
+  button{font:inherit;cursor:pointer}
+  .top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:16px 22px;background:var(--panel);border-bottom:1px solid var(--line)}
+  .brand{font-weight:700;font-size:1.1rem}.brand small{display:block;font-weight:500;font-size:.8rem;color:var(--ink-2)}
+  .boundary{background:#2B1D16;color:#FBF5EC;font-size:.88rem;padding:10px 22px}
+  .boundary b{color:#F2B33D}
+  .btn{border:0;border-radius:999px;padding:9px 16px;font-weight:600;background:var(--clay);color:#fff;min-height:40px}
+  .btn:hover{background:var(--clay-d)} .btn:disabled{opacity:.45;cursor:default}
+  .btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+  .btn.small{padding:6px 12px;min-height:32px;font-size:.85rem}
+  .btn.ok{background:#23683A}
+  main{display:grid;gap:18px;padding:18px 22px 40px}
+  @media(min-width:1100px){main{grid-template-columns:280px 1fr}}
+  main>*{min-width:0}
+  h2{font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2);margin:0 0 12px}
+  .panel{background:var(--panel);border-radius:18px;padding:18px;border:1px solid var(--line)}
+  /* inbox */
+  .drop{border:2px dashed #CDBFAF;border-radius:14px;padding:14px;text-align:center;color:var(--ink-2);font-size:.88rem;margin-bottom:14px;transition:.15s}
+  .drop.over{border-color:var(--clay);background:#FBEFE9;color:var(--clay)}
+  .doc-card{display:flex;gap:12px;align-items:center;padding:10px;border-radius:14px;border:1px solid var(--line);margin-bottom:10px;background:#FFFCF8;cursor:grab}
+  .doc-card.done{opacity:.55;cursor:default}
+  .thumb{width:64px;height:80px;flex:none;overflow:hidden;border-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,.15);position:relative;background:#fff}
+  .thumb .paper{transform:scale(.17);transform-origin:top left;position:absolute;top:2px;left:2px;pointer-events:none}
+  .doc-card b{display:block;font-size:.92rem}.doc-card span{font-size:.8rem;color:var(--ink-2)}
+  .doc-card .btn{margin-left:auto}
+  /* paper docs */
+  .paper{font-family:"Courier Prime",ui-monospace,monospace;color:#262626;background:#FFFEFA;padding:26px 24px;width:380px;font-size:13px;line-height:1.55;white-space:pre;position:relative;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+  .paper.wide{width:520px}
+  .paper>span{display:block}
+  .paper .c{text-align:center;display:block} .paper .b{font-weight:700}
+  .paper [data-l]{display:block;border-radius:3px;transition:background .25s}
+  .paper [data-l].hl{background:rgba(242,179,61,.45);box-shadow:0 0 0 2px rgba(242,179,61,.45)}
+  .smudge{position:relative}
+  .smudge::after{content:"";position:absolute;left:var(--sx);top:-2px;width:18px;height:20px;background:radial-gradient(closest-side,rgba(40,30,20,.75),rgba(40,30,20,.35) 60%,transparent);filter:blur(1.5px)}
+  /* viewer */
+  .viewer{display:none;gap:18px;margin-bottom:18px}
+  .viewer.on{display:grid}
+  @media(min-width:900px){.viewer{grid-template-columns:auto 1fr}}
+  .stage{position:relative;overflow:hidden;border-radius:10px;align-self:start;justify-self:center;max-width:100%;overflow-x:auto}
+  .stage .paper{transform:rotate(-.8deg);box-shadow:0 8px 24px rgba(0,0,0,.18);margin:14px}
+  .scanline{position:absolute;left:0;right:0;height:46px;top:-50px;background:linear-gradient(to bottom,transparent,rgba(47,111,181,.22),transparent);pointer-events:none}
+  .scanning .scanline{animation:scan 1.3s ease-in-out 1}
+  @keyframes scan{from{top:-50px}to{top:100%}}
+  .fields{list-style:none;padding:0;margin:0;display:grid;gap:6px;align-content:start}
+  .fields li{display:flex;justify-content:space-between;gap:12px;padding:8px 12px;border-radius:10px;background:#FBF7F1;opacity:0;transform:translateY(6px);transition:.25s}
+  .fields li.in{opacity:1;transform:none}
+  .fields li span{color:var(--ink-2);font-size:.85rem}
+  .fields li b{text-align:right}
+  .fields li.warn{background:var(--md)} .fields li.bad{background:var(--lo)}
+  /* ledger */
+  .ledger-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .stats{display:flex;gap:8px;flex-wrap:wrap}
+  .stat{background:#FBF7F1;border-radius:999px;padding:5px 12px;font-size:.85rem;font-weight:600}
+  .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+  table{border-collapse:collapse;width:100%;min-width:940px;font-size:.88rem}
+  th{background:#FBF7F1;text-align:left;font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);padding:10px;white-space:nowrap}
+  td{padding:9px 10px;border-top:1px solid var(--line);vertical-align:top}
+  td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  tr.new{animation:flash 1.6s ease-out}
+  @keyframes flash{from{background:#FFF1D3}to{background:transparent}}
+  tr.flag td:first-child{box-shadow:inset 4px 0 0 #E3A91C}
+  tr.approved td:first-child{box-shadow:inset 4px 0 0 #23683A}
+  .pill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:.76rem;font-weight:700;white-space:nowrap}
+  .c-High{background:var(--hi);color:var(--hi-i)} .c-Medium{background:var(--md);color:var(--md-i)} .c-Low{background:var(--lo);color:var(--lo-i)}
+  .s-auto{background:#EEE7E2;color:#5A473C} .s-review{background:var(--md);color:var(--md-i)} .s-approved{background:var(--hi);color:var(--hi-i)}
+  select.cat{font:inherit;font-size:.85rem;border:1px solid var(--line);border-radius:8px;padding:4px 6px;max-width:190px;background:#fff}
+  .src{color:var(--blue);background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:2px;font-size:.85rem;text-align:left}
+  .match{font-size:.8rem;color:var(--hi-i);font-weight:600}
+  .muted{color:var(--ink-2);font-size:.85rem}
+  .empty{padding:28px;text-align:center;color:var(--ink-2)}
+  /* review queue */
+  .queue{display:grid;gap:10px;margin-top:18px}
+  .q{border:1px solid #EBC98A;background:#FFFAF0;border-radius:14px;padding:14px}
+  .q h3{margin:0 0 4px;font-size:.98rem} .q p{margin:0 0 10px;color:var(--ink-2);font-size:.9rem}
+  .q .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .q input,.q select{font:inherit;border:1.5px solid var(--line);border-radius:10px;padding:7px 10px;min-height:38px}
+  .note{font-size:.82rem;color:var(--hi-i);font-weight:600;margin-top:8px}
+  /* modal */
+  dialog{border:0;border-radius:18px;padding:0;max-width:min(640px,95vw);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+  dialog::backdrop{background:rgba(43,29,22,.45)}
+  .dlg-head{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);font-weight:600}
+  .dlg-body{padding:10px;overflow:auto;max-height:80vh;background:#EFE8DE}
+  .foot{padding:0 22px 30px;color:var(--ink-2);font-size:.82rem}
+  /* camera + photos */
+  .cam{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;border-radius:14px;background:var(--clay);color:#fff;font-weight:700;font-size:1.02rem;cursor:pointer;margin-bottom:8px}
+  .cam:hover{background:var(--clay-d)}
+  .cam input{position:absolute;width:1px;height:1px;opacity:0}
+  .cam:focus-within{outline:3px solid var(--blue);outline-offset:2px}
+  .privacy{font-size:.8rem;color:var(--ink-2);margin:0 0 14px}
+  .sub-h{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2);margin:14px 0 8px;font-weight:700}
+  .thumb img{width:100%;height:100%;object-fit:cover}
+  .stage .photo{display:block;max-width:min(380px,100%);max-height:520px;margin:14px;border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+  .stage.looping .scanline{animation:scan 1.6s ease-in-out infinite}
+  .progress{height:6px;background:#EFE7DC;border-radius:99px;overflow:hidden;margin:0 0 10px}
+  .progress i{display:block;height:100%;width:0;background:var(--clay);transition:width .2s}
+  pre.ocr{white-space:pre-wrap;font-size:.8rem;background:#fff;padding:10px;border-radius:8px;max-height:240px;overflow:auto}
+  .sample-btn{width:100%;margin-bottom:6px}
+  .mbar{display:none}
+  .tip{font-size:.8rem;color:var(--ink-2);margin:8px 0 0}
+  /* Google Sheet: one button, everywhere */
+  .sheet-fab{position:fixed;right:20px;bottom:20px;z-index:25;display:flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:12px 18px;background:#1E6B43;color:#fff;font-weight:700;box-shadow:0 10px 28px rgba(0,0,0,.22);cursor:pointer}
+  .sheet-fab:hover{background:#17573A}
+  .dot{width:9px;height:9px;border-radius:50%;background:#B9B0A6;flex:none}
+  .dot.ok{background:#7BE0A0} .dot.busy{background:#F2B33D} .dot.err{background:#FF8C7A}
+  #sheetDlg{width:min(760px,96vw)}
+  .sh-status{display:flex;align-items:center;gap:8px;font-size:.88rem;color:var(--ink-2);margin:0 0 12px}
+  .sh-open{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;border-radius:14px;background:#1E6B43;color:#fff;font-weight:700;text-decoration:none;margin-bottom:12px}
+  .sh-open:hover{background:#17573A}
+  .sh-tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .sh-table{width:100%;border-collapse:collapse;font-size:.86rem;min-width:0}
+  .sh-table th{font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-2);text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+  .sh-table td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+  .sh-table td.num{text-align:right;white-space:nowrap}
+  .sh-form{display:grid;gap:10px}
+  .sh-form label{display:grid;gap:4px;font-size:.85rem;font-weight:600}
+  .sh-form input[type=url],.sh-form input[type=password]{padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;font:inherit;width:100%}
+  .sh-err{color:var(--lo-i);font-size:.85rem;font-weight:600}
+  .sh-steps{font-size:.85rem;color:var(--ink-2);padding-left:18px}
+  .sh-steps li{margin:4px 0}
+  @media(max-width:759px){
+    .sheet-fab{display:none}
+    .mbar .sheet-btn{flex:0 0 auto;display:flex;align-items:center;gap:6px;border:0;border-radius:14px;padding:0 16px;background:#1E6B43;color:#fff;font-weight:700;min-height:54px}
+    .sh-table thead{display:none} .sh-table,.sh-table tbody,.sh-table tr,.sh-table td{display:block;width:100%}
+    .sh-table tr{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:8px}
+    .sh-table td{border:0;padding:2px 0;display:flex;justify-content:space-between;gap:10px}
+    .sh-table td::before{content:attr(data-label);color:var(--ink-2);font-size:.7rem;text-transform:uppercase;letter-spacing:.06em}
+  }
+  @media(min-width:760px){ .mbar .sheet-btn{display:none} main{padding-bottom:90px} }
+  @media(max-width:759px){
+    body{padding-bottom:84px}
+    .top{padding:12px 16px} main{padding:14px 12px 30px} .panel{padding:14px;border-radius:16px} .boundary{padding:10px 16px;font-size:.82rem}
+    .top .btn{padding:8px 12px;font-size:.85rem}
+    .mbar{display:flex;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:20;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(246,241,234,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line)}
+    .mbar .cam{margin:0;flex:1}
+    .table-wrap{border:0;overflow:visible}
+    table{min-width:0;font-size:.92rem}
+    thead{display:none}
+    table,tbody,tr,td{display:block;width:100%}
+    tr{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px;background:#fff}
+    tr.flag{border-left:5px solid #E3A91C} tr.approved{border-left:5px solid #23683A}
+    tr.flag td:first-child,tr.approved td:first-child{box-shadow:none}
+    td{border:0;padding:4px 0;display:flex;gap:12px;justify-content:space-between;align-items:flex-start}
+    td::before{content:attr(data-label);flex:none;color:var(--ink-2);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;padding-top:3px}
+    td>div{text-align:right;min-width:0}
+    td.num{text-align:right}
+    td:empty,td[data-label=""]::before{display:none}
+    td.empty{display:block}
+    select.cat{max-width:200px}
+    .viewer.on{display:block} .stage{display:flex;justify-content:center}
+    .stage .paper{transform:scale(.78) rotate(-.8deg);transform-origin:top center;margin:6px 0 -60px}
+    .stage .paper.wide{transform:scale(.6) rotate(-.8deg);margin-bottom:-120px}
+    #inbox .doc-card .btn{padding:6px 10px}
+    .q .row>*{flex:1 1 auto}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="boundary"><b>Fictional demo.</b> Every document, vendor and amount here is invented. This tool reads documents, fills in the spreadsheet, suggests a category and flags anything uncertain. <b>It does not give tax advice or decide what's deductible.</b> You and your accountant make those calls.</div>
+<header class="top">
+  <div class="brand">Receipt Reader <small>Bookkeeping assistant · demo for OT For Kidz · November 2026</small></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button class="btn ghost" id="reset">Start over</button>
+    <button class="btn" id="exportBtn" disabled>Export approved rows (CSV)</button>
+  </div>
+</header>
+
+<main>
+  <aside class="panel">
+    <h2>Inbox · scans and uploads</h2>
+    <label class="cam" id="camLabel"><span aria-hidden="true">📷</span> Snap or upload a receipt<input type="file" accept="image/*" capture="environment" id="cam"></label>
+    <p class="privacy">Photos are read right here on this device. Until the Google Sheet is connected nothing leaves the phone. Once connected, entries go to your sheet and (if you choose) photos to your Google Drive. Please use the sample receipt, not a real one.</p>
+    <button class="btn ghost small sample-btn" id="sampleBtn">Show a sample receipt to photograph</button>
+    <div id="scans"></div>
+    <div class="sub-h">Sample documents</div>
+    <div class="drop" id="drop">Drag a document here, or press <b>Read</b></div>
+    <div id="inbox"></div>
+    <p class="tip">On a phone: Share → Add to Home Screen to open it like an app.</p>
+    <p class="muted" style="margin:10px 0 0">In the real version, documents arrive from a phone photo, an email forward or a scanner folder. Originals are kept and linked to every row.</p>
+  </aside>
+
+  <section>
+    <div class="panel viewer" id="viewer">
+      <div class="stage" id="stage"><div class="scanline"></div></div>
+      <div>
+        <h2 id="vTitle">Reading</h2>
+        <ul class="fields" id="fields"></ul>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="ledger-head">
+        <h2 style="margin:0">Spreadsheet · November 2026</h2>
+        <div class="stats" id="stats"></div>
+      </div>
+      <div id="queueWrap" style="display:none;margin-bottom:18px">
+        <h2>Needs your review</h2>
+        <div class="queue" id="queue" style="margin-top:0"></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Date</th><th>Vendor</th><th>Description</th><th>Amount</th><th>Tax shown</th><th>Paid with</th><th>Suggested category</th><th>Status</th><th>Source</th><th></th></tr></thead>
+          <tbody id="rows"><tr><td colspan="10" class="empty">No entries yet. Read a document from the inbox to start.</td></tr></tbody>
+        </table>
+      </div>
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn ghost small" id="approveHigh" disabled>Approve all high-confidence rows</button>
+      </div>
+    </div>
+  </section>
+</main>
+<p class="foot">Concept demo prepared by Mal Griot. For this demo the extraction results for these three sample documents are pre-computed so it runs offline; the working version reads any receipt, bill or statement. Categories are placeholders and will be replaced with your own list.</p>
+
+<div class="mbar"><label class="cam"><span aria-hidden="true">📷</span> Snap a receipt<input type="file" accept="image/*" capture="environment" id="cam2"></label><button class="sheet-btn" data-sheet="1" aria-label="Google Sheet"><span class="dot" data-dot></span> Sheet</button></div>
+<button class="sheet-fab" data-sheet="1"><span class="dot" data-dot></span> Google Sheet</button>
+<dialog id="sheetDlg" aria-labelledby="shTitle"><div class="dlg-head"><span id="shTitle">Google Sheet</span><button class="btn ghost small" id="shClose">Close</button></div><div class="dlg-body" id="shBody"></div></dialog>
+<dialog id="dlg"><div class="dlg-head"><span id="dlgTitle"></span><button class="btn ghost small" id="dlgClose">Close</button></div><div class="dlg-body" id="dlgBody"></div></dialog>
+
+<script>
+(() => {
+  const CATS = ['Therapy supplies & equipment','Office supplies','Rent & utilities','Cleaning & maintenance','Software & subscriptions','Professional development','Insurance','Marketing & website','Contracted services','Bank & payment fees','Uncategorized (needs review)'];
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const money = n => n == null ? '' : '$' + n.toFixed(2);
+
+  // ---------- Fictional documents ----------
+  const DOCS = {
+    A: { type:'Receipt', name:'Brightway Therapy Supply', file:'IMG_2041.jpg', sub:'Store receipt · phone photo',
+      html: `<div class="paper"><span class="c b" data-l="v">BRIGHTWAY THERAPY SUPPLY</span><span class="c">1180 Maple Ridge Ave, Queens NY 11400</span><span class="c">Tel (000) 555-0142</span>
+<span data-l="d">Date: 11/04/2026          Time: 3:42 PM</span><span data-l="r">Receipt #: BW-204471</span>
+<span data-l="i1">Weighted lap pad, 3 lb  1 @ 42.00   42.00</span><span data-l="i2">Resistance bands, set/5 1 @ 18.50   18.50</span><span data-l="i3">Therapy putty, 4 colors 2 @  9.75   19.50</span>                                 ------
+<span data-l="s">Subtotal                          80.00</span><span data-l="t">Sales tax 8.875%                   7.10</span><span class="b" data-l="tot">TOTAL                             87.10</span>
+<span data-l="p">VISA ************0001</span><span class="c">Thank you!</span></div>`,
+      fields: [['Vendor','Brightway Therapy Supply','v'],['Date','11/04/2026','d'],['Receipt #','BW-204471','r'],['Items','3 line items','i1'],['Subtotal','$80.00','s'],['Sales tax shown','$7.10','t'],['Total','$87.10','tot'],['Paid with','Visa ••0001','p'],['Suggested category','Therapy supplies & equipment · High','i1']],
+    },
+    B: { type:'Bill', name:'Linden Commercial Cleaning', file:'scan_0007.pdf', sub:'Service invoice · scanner',
+      html: `<div class="paper"><span class="c b" data-l="v">LINDEN COMMERCIAL CLEANING LLC</span><span class="c">PO Box 0000, Queens NY 11400</span>
+<span class="b" data-l="r">INVOICE  #LCC-1126</span><span data-l="d" class="smudge" style="--sx:142px">Invoice date: 11/28/2026</span><span>Bill to: OT For Kidz (demo)</span>
+<span data-l="i1">Monthly facility cleaning, November  260.00</span><span data-l="i2">Carpet spot treatment (sensory gym)   45.00</span>                                     ------
+<span class="b" data-l="tot">Amount due                           305.00</span><span data-l="p">Due on receipt. Check or ACH.</span></div>`,
+      fields: [['Vendor','Linden Commercial Cleaning LLC','v'],['Invoice #','LCC-1126','r'],['Date','11/2? /2026 · unreadable','d','bad'],['Items','2 line items','i1'],['Sales tax shown','None printed','tot'],['Amount due','$305.00','tot'],['Payment','Check or ACH (not yet paid)','p'],['Suggested category','Cleaning & maintenance · High','i1']],
+    },
+    C: { type:'Statement', name:'Harborview Bank card statement', file:'Nov-2026-statement.pdf', sub:'Card statement · page 1 of 1',
+      html: `<div class="paper wide"><span class="b">HARBORVIEW BANK  ·  Business Card ending 0001</span><span>Statement period: 11/01/2026 to 11/30/2026</span>
+<span class="b">Trans date  Description                    Amount</span><span data-l="c1">11/03       CLOUDNOTE SOFTWARE MONTHLY      29.00</span><span data-l="c2">11/04       SQ *BRIGHTWAY THERAPY SUP       87.10</span><span data-l="c3">11/09       BOROUGH OFFICE SUPPLY 214       63.48</span><span data-l="c4">11/12       SQ *MKT 4471                    41.25</span><span data-l="c5">11/18       PARKSIDE PRINT &amp; COPY         120.00</span><span data-l="c6">11/04       SQ *BRIGHTWAY THERAPY SUP       87.10</span><span data-l="c7">11/30       PAYMENT PROCESSING FEE           3.15</span>
+<span>Page 1 of 1</span></div>`,
+      fields: [['Account','Business card ••0001','c1'],['Period','Nov 1 to Nov 30, 2026','c1'],['Transactions','7 lines read','c1'],['Matched to receipts','Checking…','c2'],['Duplicates','Checking…','c6'],['Unrecognized vendors','Checking…','c4']],
+    },
+  };
+  const STATEMENT = [
+    {l:'c1', date:'2026-11-03', raw:'CLOUDNOTE SOFTWARE MONTHLY', vendor:'Cloudnote Software', desc:'Monthly subscription', amount:29.00, cat:'Software & subscriptions', conf:'Medium'},
+    {l:'c2', date:'2026-11-04', raw:'SQ *BRIGHTWAY THERAPY SUP', vendor:'Brightway Therapy Supply', desc:'Card purchase', amount:87.10, cat:'Therapy supplies & equipment', conf:'High'},
+    {l:'c3', date:'2026-11-09', raw:'BOROUGH OFFICE SUPPLY 214', vendor:'Borough Office Supply', desc:'Card purchase', amount:63.48, cat:'Office supplies', conf:'High'},
+    {l:'c4', date:'2026-11-12', raw:'SQ *MKT 4471', vendor:'SQ *MKT 4471', desc:'Card purchase · vendor not recognized', amount:41.25, cat:'Uncategorized (needs review)', conf:'Low'},
+    {l:'c5', date:'2026-11-18', raw:'PARKSIDE PRINT & COPY', vendor:'Parkside Print & Copy', desc:'Printing', amount:120.00, cat:'Marketing & website', conf:'Medium'},
+    {l:'c6', date:'2026-11-04', raw:'SQ *BRIGHTWAY THERAPY SUP', vendor:'Brightway Therapy Supply', desc:'Card purchase', amount:87.10, cat:'Therapy supplies & equipment', conf:'High'},
+    {l:'c7', date:'2026-11-30', raw:'PAYMENT PROCESSING FEE', vendor:'Harborview Bank', desc:'Payment processing fee', amount:3.15, cat:'Bank & payment fees', conf:'High'},
+  ];
+
+  // ---------- State ----------
+  let rows, done, seq, memory, PHOTOS = {}, photoN = 0;
+  function reset(){ rows=[]; done={}; seq=0; memory={}; PHOTOS={}; document.getElementById('viewer').classList.remove('on'); renderInbox(); render(); }
+  const nextId = () => '2026-11-' + String(++seq).padStart(4,'0');
+  const fmtDate = d => d ? d.slice(5,7)+'/'+d.slice(8,10)+'/'+d.slice(0,4) : '';
+  const dayDiff = (a,b) => Math.abs((new Date(a)-new Date(b))/864e5);
+
+  // ---------- Processing ----------
+  function addReceiptLike(doc){
+    if (doc==='A'){
+      const r = {id:nextId(), date:'2026-11-04', vendor:'Brightway Therapy Supply', desc:'Weighted lap pad, resistance bands, therapy putty', amount:87.10, tax:7.10, method:'Visa ••0001', cat:'Therapy supplies & equipment', conf:'High', status:'auto', src:[{doc:'A', l:['r','tot'], label:'Receipt BW-204471'}], match:null, kind:'receipt'};
+      // statement already in? link to its first Brightway line instead of double counting
+      const s = rows.find(x => x.kind==='card' && !x.dup && x.amount===r.amount && x.vendor===r.vendor && dayDiff(x.date,r.date)<=3 && !x.match);
+      if (s){ Object.assign(s,{kind:'receipt', desc:r.desc, tax:r.tax, method:r.method, match:'Receipt + statement line', src:[...s.src, ...r.src]}); s.fresh=true; return; }
+      rows.push(r); r.fresh=true;
+    } else if (doc==='B'){
+      const r = {id:nextId(), date:null, dateText:'11/2?/2026', vendor:'Linden Commercial Cleaning LLC', desc:'Monthly facility cleaning (Nov) + carpet spot treatment', amount:305.00, tax:null, method:'Bill · check or ACH', cat:'Cleaning & maintenance', conf:'High', status:'review', flag:'date', reason:'The invoice date is smudged. It reads 11/2?/2026. Please confirm the date from the paper bill.', src:[{doc:'B', l:['d'], label:'Invoice LCC-1126'}], kind:'bill'};
+      rows.push(r); r.fresh=true;
+    }
+  }
+  function addStatement(){
+    const seen = [];
+    for (const s of STATEMENT){
+      const src = [{doc:'C', l:[s.l], label:'Statement line '+fmtDate(s.date)}];
+      const prior = seen.find(p => p.vendor===s.vendor && p.amount===s.amount && p.date===s.date);
+      seen.push(s);
+      if (prior){
+        const orig = rows.find(r => r.vendor===s.vendor && r.amount===s.amount);
+        rows.push({id:nextId(), date:s.date, vendor:s.vendor, desc:'Second identical charge', amount:s.amount, tax:null, method:'Card ••0001', cat:s.cat, conf:s.conf, status:'review', flag:'dup', dup:true,
+          reason:`Same vendor, amount and date as ${orig && orig.kind==='receipt' ? 'receipt BW-204471' : 'another line on this statement'}. Was this a second purchase, or a double charge to dispute with the bank?`, src, kind:'card', fresh:true});
+        continue;
+      }
+      const rec = rows.find(r => r.kind==='receipt' && r.amount===s.amount && r.vendor===s.vendor && dayDiff(r.date,s.date)<=3 && !r.match);
+      if (rec){ rec.match='Receipt + statement line'; rec.src.push(src[0]); rec.fresh=true; continue; }
+      const remembered = memory[s.raw];
+      const r = {id:nextId(), date:s.date, vendor:remembered?remembered.vendor:s.vendor, desc:s.desc, amount:s.amount, tax:null, method:'Card ••0001', cat:remembered?remembered.cat:s.cat, conf:remembered?'High':s.conf, status:'auto', src, kind:'card', raw:s.raw, fresh:true};
+      if (r.conf==='Low'){ r.status='review'; r.flag='unknown'; r.reason='Vendor not recognized ("SQ *MKT 4471"). What was this purchase? Your answer is remembered for next time.'; }
+      rows.push(r);
+    }
+  }
+
+  async function process(doc){
+    if (done[doc] || busy) return;
+    busy = true; done[doc] = true; renderInbox();
+    const d = DOCS[doc], viewer = document.getElementById('viewer'), stage = document.getElementById('stage'), list = document.getElementById('fields');
+    viewer.classList.add('on'); viewer.scrollIntoView({behavior:'smooth', block:'start'});
+    stage.innerHTML = '<div class="scanline"></div>' + d.html;
+    document.getElementById('vTitle').textContent = 'Reading · ' + d.name;
+    list.innerHTML = '';
+    stage.classList.remove('scanning'); void stage.offsetWidth; stage.classList.add('scanning');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    await wait(reduce ? 0 : 1300);
+    let fields = d.fields.map(f => [...f]);
+    if (doc==='C'){
+      const hasA = rows.some(r => r.kind==='receipt');
+      fields[3][1] = hasA ? '1 line matched to receipt BW-204471' : 'No receipts yet (will match later)';
+      fields[4][1] = '1 possible duplicate'; fields[4][3] = 'warn';
+      fields[5][1] = '1 (SQ *MKT 4471)'; fields[5][3] = 'warn';
+    }
+    for (const f of fields){
+      const li = document.createElement('li'); if (f[3]) li.className = f[3];
+      li.innerHTML = `<span>${esc(f[0])}</span><b>${esc(f[1])}</b>`;
+      list.appendChild(li);
+      stage.querySelectorAll('.hl').forEach(e => e.classList.remove('hl'));
+      const el = stage.querySelector(`[data-l="${f[2]}"]`); if (el) el.classList.add('hl');
+      await wait(reduce ? 0 : 30); li.classList.add('in'); await wait(reduce ? 0 : 260);
+    }
+    stage.querySelectorAll('.hl').forEach(e => e.classList.remove('hl'));
+    if (doc==='C') addStatement(); else addReceiptLike(doc);
+    busy = false; render();
+  }
+  let busy = false;
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+
+  // ---------- Rendering ----------
+  function renderInbox(){
+    const ps = Object.entries(PHOTOS);
+    document.getElementById('scans').innerHTML = ps.length ? '<div class="sub-h">Your scans</div>' + ps.map(([k,p]) => `
+      <div class="doc-card done" data-doc="${esc(k)}">
+        <div class="thumb" aria-hidden="true"><img src="${p.url}" alt=""></div>
+        <div><b>${esc(p.name)}</b><span>Photo · ${esc(p.state)}</span></div>
+      </div>`).join('') : '';
+    const box = document.getElementById('inbox');
+    box.innerHTML = Object.entries(DOCS).map(([k,d]) => `
+      <div class="doc-card ${done[k]?'done':''}" draggable="${!done[k]}" data-doc="${k}">
+        <div class="thumb" aria-hidden="true">${d.html}</div>
+        <div><b>${esc(d.name)}</b><span>${esc(d.type)} · ${esc(d.file)}</span><br><span>${esc(d.sub)}</span></div>
+        <button class="btn small" data-read="${k}" ${done[k]?'disabled':''}>${done[k]?'Done':'Read'}</button>
+      </div>`).join('');
+  }
+  function render(){ renderTable(); Sheet.changed(); if (document.getElementById('sheetDlg').open) Sheet.panel(); }
+  function renderTable(){
+    const tb = document.getElementById('rows');
+    if (!rows.length){ tb.innerHTML = '<tr><td colspan="10" class="empty">No entries yet. Read a document from the inbox to start.</td></tr>'; }
+    else {
+      const sorted = [...rows].sort((a,b) => (a.date||'2026-11-2').localeCompare(b.date||'2026-11-2') || a.id.localeCompare(b.id));
+      const td = (label, html, cls='') => `<td data-label="${label}" class="${cls}"><div>${html}</div></td>`;
+      tb.innerHTML = sorted.map(r => `
+        <tr class="${r.fresh?'new':''} ${r.status==='review'?'flag':''} ${r.status==='approved'?'approved':''}">
+          ${td('Date', `<span style="white-space:nowrap">${r.date ? esc(fmtDate(r.date)) : `<span class="pill s-review">${esc(r.dateText || 'date missing')}</span>`}</span><br><span class="muted" style="font-size:.72rem">${esc(r.id)}</span>`)}
+          ${td('Vendor', `<b>${esc(r.vendor)}</b>${r.raw && r.raw!==r.vendor ? `<br><span class="muted" style="font-size:.72rem">${esc(r.raw)}</span>` : ''}`)}
+          ${td('Description', `${esc(r.desc)}${r.match ? `<br><span class="match">✓ ${esc(r.match)}</span>` : ''}`)}
+          ${td('Amount', r.amount!=null ? `<b>${money(r.amount)}</b>` : '<span class="pill s-review">total missing</span>', 'num')}
+          ${td('Tax shown', r.tax!=null ? money(r.tax) : '<span class="muted">not shown</span>', 'num')}
+          ${td('Paid with', esc(r.method))}
+          ${td('Category', `<select class="cat" data-cat="${esc(r.id)}" aria-label="Category for ${esc(r.vendor)}">${CATS.map(c => `<option ${c===r.cat?'selected':''}>${esc(c)}</option>`).join('')}</select>`)}
+          ${td('Status', `<span class="pill ${r.status==='auto'?'s-auto':r.status==='review'?'s-review':'s-approved'}">${r.status==='auto'?'Auto-filled':r.status==='review'?'Needs review':'Approved'}</span><br><span class="pill c-${esc(r.conf)}" style="margin-top:4px">${esc(r.conf)} confidence</span>`)}
+          ${td('Source', r.src.length ? r.src.map((s,i) => `<button class="src" data-src="${esc(r.id)}" data-i="${i}">${esc(s.label)} ↗</button>`).join('<br>') : `<span class="muted">${esc(r.sourceText || 'From the sheet')}</span>`)}
+          ${r.status==='auto' ? td('', `<button class="btn ok small" data-approve="${esc(r.id)}">Approve</button>`) : '<td data-label=""></td>'}
+        </tr>`).join('');
+      rows.forEach(r => r.fresh = false);
+    }
+    // stats
+    const n = s => rows.filter(r => r.status===s).length;
+    const total = rows.filter(r => !r.excluded).reduce((a,r) => a + (r.amount||0), 0);
+    document.getElementById('stats').innerHTML = rows.length ? `<span class="stat">${rows.length} entries</span><span class="stat">${money(total)} total</span><span class="stat">${n('review')} need review</span><span class="stat">${n('approved')} approved</span>` : '';
+    document.getElementById('approveHigh').disabled = !rows.some(r => r.status==='auto' && r.conf==='High');
+    document.getElementById('exportBtn').disabled = !rows.some(r => r.status==='approved');
+    renderQueue();
+  }
+  function renderQueue(){
+    const flagged = rows.filter(r => r.status==='review');
+    document.getElementById('queueWrap').style.display = flagged.length || rows.some(r=>r.memNote) ? 'block' : 'none';
+    document.getElementById('queue').innerHTML = flagged.map(r => {
+      let action = '';
+      if (r.flag==='date') action = r.photo
+        ? `<label class="muted" for="d-${esc(r.id)}">Date on the receipt</label><input type="date" id="d-${esc(r.id)}" min="2020-01-01" max="2030-12-31"><button class="btn small" data-fixdate="${esc(r.id)}">Save date</button>`
+        : `<label class="muted" for="d-${esc(r.id)}">Invoice date</label><input type="date" id="d-${esc(r.id)}" min="2026-11-20" max="2026-11-29" value="2026-11-28"><button class="btn small" data-fixdate="${esc(r.id)}">Confirm date &amp; approve</button>`;
+      if (r.flag==='total') action = `<label class="muted" for="t-${esc(r.id)}">Total paid $</label><input type="number" inputmode="decimal" step="0.01" min="0" max="100000" id="t-${esc(r.id)}" style="width:120px"><button class="btn small" data-fixtotal="${esc(r.id)}">Save total</button>`;
+      if (r.flag==='unknown') action = `<input id="v-${esc(r.id)}" placeholder="What was it? e.g. Market Day sensory toys" maxlength="60" style="flex:1;min-width:200px"><select id="c-${esc(r.id)}">${CATS.map(c => `<option ${c==='Therapy supplies & equipment'?'selected':''}>${esc(c)}</option>`).join('')}</select><button class="btn small" data-fixvendor="${esc(r.id)}">Save &amp; approve</button>`;
+      if (r.flag==='dup') action = `<button class="btn small" data-dupkeep="${esc(r.id)}">Second purchase, keep it</button><button class="btn ghost small" data-dupdrop="${esc(r.id)}">${r.photo ? 'Scanned twice, remove this copy' : 'Double charge, set aside to dispute'}</button>`;
+      return `<div class="q"><h3>${esc(r.vendor)}${r.amount!=null ? ' · ' + money(r.amount) : ''}</h3><p>${esc(r.reason)}</p><div class="row">${action}<button class="src" data-src="${esc(r.id)}" data-i="${r.src.length-1}">View source ↗</button></div></div>`;
+    }).join('') + rows.filter(r => r.memNote).map(r => `<div class="note">✓ ${esc(r.memNote)}</div>`).join('');
+  }
+
+  // ---------- Actions ----------
+  const byId = id => rows.find(r => r.id===id);
+  document.addEventListener('click', e => {
+    const t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.read) process(t.dataset.read);
+    else if (t.dataset.approve){ byId(t.dataset.approve).status='approved'; render(); }
+    else if (t.dataset.src){ const r = byId(t.dataset.src); openSource(r.src[+t.dataset.i]); }
+    else if (t.dataset.fixdate){ const r = byId(t.dataset.fixdate), v = document.getElementById('d-'+r.id).value;
+      if (r.photo){ if (!/^20[23]\d-\d\d-\d\d$/.test(v)) { document.getElementById('d-'+r.id).focus(); return; } r.date = v; settle(r); render(); return; }
+      if (!/^2026-11-2\d$/.test(v)) { alert('The paper shows 11/2?, so the date should be between Nov 20 and Nov 29.'); return; }
+      Object.assign(r,{date:v, status:'approved', flag:null}); r.desc += ' (date confirmed by you)'; render(); }
+    else if (t.dataset.fixtotal){ const r = byId(t.dataset.fixtotal), v = parseFloat(document.getElementById('t-'+r.id).value);
+      if (!(v > 0 && v < 100000)) { document.getElementById('t-'+r.id).focus(); return; } r.amount = Math.round(v*100)/100; settle(r); render(); }
+    else if (t.dataset.fixvendor){ const r = byId(t.dataset.fixvendor), name = document.getElementById('v-'+r.id).value.trim().slice(0,60), cat = document.getElementById('c-'+r.id).value;
+      if (!name) { document.getElementById('v-'+r.id).focus(); return; }
+      memory[r.raw] = {vendor:name, cat}; Object.assign(r,{vendor:name, desc: r.photo ? r.desc : 'Card purchase (identified by you)', cat, conf:'High', status:'approved', flag:null, memNote:`Remembered: "${r.raw}" will be read as ${name} (${cat}) from now on.`}); if (r.photo) settle(r); render(); }
+    else if (t.dataset.dupkeep){ const r = byId(t.dataset.dupkeep); Object.assign(r,{status:'approved', flag:null, dupOk:true, desc:'Second purchase (confirmed by you)'}); if (r.photo) settle(r); render(); }
+    else if (t.id==='sampleBtn'){ openSample(); }
+    else if (t.dataset.dupdrop && byId(t.dataset.dupdrop).photo){ rows = rows.filter(x => x.id !== t.dataset.dupdrop); render(); }
+    else if (t.dataset.dupdrop){ const r = byId(t.dataset.dupdrop); Object.assign(r,{status:'approved', flag:null, excluded:true, desc:'Double charge: set aside to dispute', cat:'Uncategorized (needs review)'}); render(); }
+  });
+  document.addEventListener('change', e => { if (e.target.dataset.cat){ const r = byId(e.target.dataset.cat); r.cat = e.target.value; if (r.status==='auto') r.conf='High'; render(); } });
+  document.getElementById('approveHigh').onclick = () => { rows.forEach(r => { if (r.status==='auto' && r.conf==='High') r.status='approved'; }); render(); };
+  document.getElementById('reset').onclick = () => { if (Sheet.connected() && rows.length && !confirm('Start over also removes these demo rows from the Google Sheet. Continue?')) return; reset(); };
+
+  function openSource(s){
+    const body = document.getElementById('dlgBody');
+    if (PHOTOS[s.doc]){ const p = PHOTOS[s.doc];
+      document.getElementById('dlgTitle').textContent = p.name;
+      body.innerHTML = `<img src="${p.url}" alt="Your photo of the receipt" style="max-width:100%;display:block;margin:0 auto;border-radius:8px"><details style="margin-top:10px"><summary>Text read from the photo</summary><pre class="ocr">${esc(p.text)}</pre></details>`;
+      document.getElementById('dlg').showModal(); return; }
+    if (!s || !DOCS[s.doc]){ if (s && s.url) window.open(s.url, '_blank', 'noopener'); return; }
+    const d = DOCS[s.doc];
+    document.getElementById('dlgTitle').textContent = `${d.file} · ${s.label}`;
+    body.innerHTML = d.html;
+    s.l.forEach(l => { const el = body.querySelector(`[data-l="${l}"]`); if (el) el.classList.add('hl'); });
+    document.getElementById('dlg').showModal();
+  }
+  document.getElementById('dlgClose').onclick = () => document.getElementById('dlg').close();
+
+  document.getElementById('exportBtn').onclick = () => {
+    const q = v => '"' + String(v ?? '').replace(/"/g,'""') + '"';
+    const head = ['Entry ID','Date','Vendor','Description','Amount','Sales tax shown','Paid with','Category','Status','Source document'];
+    const lines = rows.filter(r => r.status==='approved').map(r => [r.id, fmtDate(r.date), r.vendor, r.desc, (r.amount||0).toFixed(2), r.tax!=null?r.tax.toFixed(2):'', r.method, r.cat, r.excluded?'Set aside (dispute)':'Approved', (r.src.length ? r.src.map(s => (DOCS[s.doc]||PHOTOS[s.doc]||{file:s.label}).file).join(' + ') : (r.sourceText||''))].map(q).join(','));
+    const blob = new Blob([[head.map(q).join(','), ...lines].join('\n')], {type:'text/csv'});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'ot4kidz-demo-november-2026.csv'; a.click(); URL.revokeObjectURL(a.href);
+  };
+
+  // drag and drop
+  const drop = document.getElementById('drop');
+  document.addEventListener('dragstart', e => { const c = e.target.closest('.doc-card'); if (c) e.dataTransfer.setData('text/plain', c.dataset.doc); });
+  drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
+  drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+  drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); const k = e.dataTransfer.getData('text/plain'); if (DOCS[k]) process(k); });
+
+  // ---------- Camera scan: read the photo on this device ----------
+  const OCR_SRC = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+  let ocrWorker = null, onOcr = () => {};
+  function loadScript(src){ return new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = src; sc.crossOrigin = 'anonymous'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); }
+  async function getOcr(){
+    if (!window.Tesseract) await loadScript(OCR_SRC);
+    if (!ocrWorker) ocrWorker = await Tesseract.createWorker('eng', 1, { logger: m => onOcr(m) });
+    return ocrWorker;
+  }
+  async function toCanvas(file){
+    let src;
+    try { src = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
+    catch { src = await new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = URL.createObjectURL(file); }); }
+    const w0 = src.width, h0 = src.height, k = Math.min(1, 1800 / Math.max(w0, h0));
+    const c = document.createElement('canvas'); c.width = Math.round(w0*k); c.height = Math.round(h0*k);
+    const x = c.getContext('2d'); x.drawImage(src, 0, 0, c.width, c.height);
+    // "scanner" clean-up: grayscale and a gentle contrast lift so the text reads better
+    const id = x.getImageData(0, 0, c.width, c.height), d = id.data;
+    for (let i = 0; i < d.length; i += 4){ let g = .299*d[i] + .587*d[i+1] + .114*d[i+2]; g = (g-128)*1.3 + 138; g = g < 0 ? 0 : g > 255 ? 255 : g; d[i] = d[i+1] = d[i+2] = g; }
+    x.putImageData(id, 0, 0);
+    return c;
+  }
+  const RULES = [[/therap|putty|sensory|weighted|swing|fidget|resistance band|lap pad/i,'Therapy supplies & equipment'],[/office|staple|paper|ink|toner|pens?\b|folder/i,'Office supplies'],[/clean|janitor|maintenance/i,'Cleaning & maintenance'],[/software|subscription|cloud/i,'Software & subscriptions'],[/print|copy|copies|flyer|marketing|website|domain/i,'Marketing & website'],[/insur/i,'Insurance'],[/rent|electric|utility|internet/i,'Rent & utilities'],[/workshop|course|ceu|conference|training|seminar/i,'Professional development'],[/bank fee|service fee|processing fee/i,'Bank & payment fees']];
+  const MONTHS = {jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+  const iso = (y,m,d) => { y = +y; if (y < 100) y += 2000; m = +m; d = +d; if (!(m>=1&&m<=12&&d>=1&&d<=31&&y>=2020&&y<=2030)) return null; return `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`; };
+  const amounts = line => [...line.replace(/\$\s+/g,'$').matchAll(/(?<![\d.])(\d{1,5}[.,]\d{2})(?![\d%])/g)].map(m => parseFloat(m[1].replace(',','.')));
+  function parseReceipt(text){
+    const lines = text.split(/\n/).map(l => l.trim()).filter(Boolean);
+    const out = {notes:[]};
+    out.vendor = (lines.find(l => (l.match(/[a-z]/gi)||[]).length >= 4 && !/date|receipt|tel|phone|www|invoice|^\d/i.test(l)) || '').replace(/[^\w&'.,\- ]/g,'').trim();
+    if (out.vendor) out.vendor = out.vendor.toLowerCase().replace(/\b\w/g, c => c.toUpperCase()).slice(0,60);
+    for (const l of lines){
+      let m = l.match(/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/); if (m && (out.date = iso(m[3], m[1], m[2]))) break;
+      m = l.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2}),?\s+(\d{4})/i); if (m && (out.date = iso(m[3], MONTHS[m[1].toLowerCase()], m[2]))) break;
+    }
+    const totalLine = [...lines].reverse().find(l => /(grand\s*)?total|amount\s*due|balance\s*due/i.test(l) && !/sub\s*-?\s*total/i.test(l) && amounts(l).length);
+    if (totalLine){ out.total = amounts(totalLine).pop(); out.totalFromLine = true; }
+    else { out.total = null; } // no clear total line: ask, don't guess
+    const taxLine = lines.find(l => /\btax\b/i.test(l) && amounts(l).length); if (taxLine) out.tax = amounts(taxLine).pop();
+    const pay = text.match(/\b(visa|mastercard|master card|amex|american express|discover|debit|cash|zelle)\b/i);
+    const last4 = text.match(/[*xX•#]{3,}\s*(\d{4})\b/);
+    out.method = pay ? pay[1].toLowerCase().replace(/\b\w/g, c => c.toUpperCase()) + (last4 ? ' ••' + last4[1] : '') : 'Not shown';
+    const rule = RULES.find(([re]) => re.test(text));
+    out.cat = rule ? rule[1] : 'Uncategorized (needs review)';
+    return out;
+  }
+  function settle(r){ // decide what (if anything) still needs Paula
+    if (r.amount == null){ r.status='review'; r.flag='total'; r.reason='No clear total on this receipt, so it didn\'t guess. Please type the amount paid.'; return; }
+    if (!r.date){ r.status='review'; r.flag='date'; r.reason='The date wasn\'t clear in the photo. Please enter it.'; return; }
+    if (r.dupOf && !r.dupOk){ r.status='review'; r.flag='dup'; r.reason=`Same amount and date as ${r.dupOf}. Was this a second purchase, or the same receipt scanned twice?`; return; }
+    if (/^Uncategorized/.test(r.cat) && !memory[r.raw]){ r.status='review'; r.flag='unknown'; r.reason='Not sure what this purchase was. Name it and pick a category, and it will be remembered next time.'; return; }
+    r.flag = null; if (r.status === 'review') r.status = 'approved'; else if (r.status !== 'approved') r.status = 'auto';
+  }
+  async function scanPhoto(file){
+    if (busy) return;
+    if (!file || !/^image\//.test(file.type) || file.size > 25e6){ alert('Please choose a photo (JPG, PNG or HEIC) under 25 MB.'); return; }
+    busy = true;
+    const key = 'P' + (++photoN), stamp = new Date().toLocaleTimeString([], {hour:'numeric', minute:'2-digit'});
+    const viewer = document.getElementById('viewer'), stage = document.getElementById('stage'), list = document.getElementById('fields');
+    viewer.classList.add('on'); viewer.scrollIntoView({behavior:'smooth', block:'start'});
+    document.getElementById('vTitle').textContent = 'Reading your photo';
+    list.innerHTML = '<li class="in"><span>Cleaning up the image</span><b>…</b></li>';
+    let canvas;
+    try { canvas = await toCanvas(file); } catch { list.innerHTML = '<li class="in bad"><span>Could not open that image</span><b>Try another photo</b></li>'; busy = false; return; }
+    const url = canvas.toDataURL('image/jpeg', .85);
+    PHOTOS[key] = { url, name: 'Photo ' + photoN + ' · ' + stamp, file: 'photo-' + photoN + '.jpg', text: '', state: 'reading…' };
+    renderInbox();
+    stage.innerHTML = `<div class="scanline"></div><img class="photo" src="${url}" alt="Your photo">`;
+    stage.classList.add('looping');
+    list.innerHTML = '<li class="in"><span>Reading text on this device</span><b id="pct">starting</b></li><li class="in" style="display:block"><div class="progress"><i id="bar"></i></div></li>';
+    onOcr = m => { if (m.status === 'recognizing text'){ const p = Math.round(m.progress*100); const a = document.getElementById('pct'), b = document.getElementById('bar'); if (a) a.textContent = p + '%'; if (b) b.style.width = p + '%'; } else { const a = document.getElementById('pct'); if (a && m.status) a.textContent = m.status.replace('loading tesseract core','loading reader').replace('initializing','getting ready'); } };
+    let data;
+    try { const w = await getOcr(); ({ data } = await w.recognize(canvas)); }
+    catch (err) { stage.classList.remove('looping'); list.innerHTML = '<li class="in bad"><span>The reader didn\'t load</span><b>Check the connection and try again</b></li>'; PHOTOS[key].state = 'not read'; renderInbox(); busy = false; console.warn('OCR failed'); return; }
+    stage.classList.remove('looping');
+    PHOTOS[key].text = data.text || ''; PHOTOS[key].state = 'read';
+    const f = parseReceipt(PHOTOS[key].text), ocrConf = Math.round(data.confidence || 0);
+    const remembered = f.vendor && memory[f.vendor];
+    const score = (f.vendor?1:0) + (f.date?1:0) + (f.totalFromLine?1:0) + (/^Uncategorized/.test(f.cat)&&!remembered?0:1) + (ocrConf >= 70 ? 1 : 0);
+    const conf = score >= 5 ? 'High' : score >= 3 ? 'Medium' : 'Low';
+    const shown = [['Text clarity', ocrConf + '%', ocrConf < 60 ? 'warn' : ''], ['Vendor', f.vendor || 'not found', f.vendor ? '' : 'bad'], ['Date', f.date ? fmtDate(f.date) : 'not found', f.date ? '' : 'bad'], ['Total', f.total != null ? money(f.total) : 'not found', f.total == null ? 'bad' : f.totalFromLine ? '' : 'warn'], ['Sales tax shown', f.tax != null ? money(f.tax) : 'none printed'], ['Paid with', f.method], ['Suggested category', (remembered ? remembered.cat : f.cat) + ' · ' + conf, conf === 'Low' ? 'warn' : '']];
+    list.innerHTML = '';
+    for (const [k, v, cls] of shown){ const li = document.createElement('li'); if (cls) li.className = cls; li.innerHTML = `<span>${esc(k)}</span><b>${esc(v)}</b>`; list.appendChild(li); await wait(30); li.classList.add('in'); await wait(180); }
+    // build the row
+    const src = [{ doc: key, l: [], label: PHOTOS[key].name }];
+    const r = { id: nextId(), photo: true, date: f.date || null, dateText: 'date missing', vendor: remembered ? remembered.vendor : (f.vendor || 'Unknown vendor'), raw: f.vendor || 'Unknown vendor',
+      desc: 'Scanned receipt' + (f.notes.length ? ' · ' + f.notes[0] : ''), amount: f.total != null ? f.total : null, tax: f.tax != null ? f.tax : null, method: f.method,
+      cat: remembered ? remembered.cat : f.cat, conf, status: 'auto', src, kind: 'receipt', fresh: true };
+    // match a statement line instead of counting it twice
+    const card = r.amount != null && r.date && rows.find(x => x.kind === 'card' && !x.dup && !x.match && x.amount === r.amount && dayDiff(x.date, r.date) <= 3);
+    if (card){ Object.assign(card, { tax: r.tax ?? card.tax, desc: 'Scanned receipt', match: 'Photo + statement line', src: [...card.src, ...src], kind: 'receipt', fresh: true }); busy = false; render(); Sheet.savePhoto(key); return; }
+    const twin = r.amount != null && r.date && rows.find(x => x.kind === 'receipt' && x.amount === r.amount && dayDiff(x.date, r.date) <= 3);
+    if (twin) r.dupOf = 'entry ' + twin.id + ' (' + twin.vendor + ')';
+    settle(r); rows.push(r);
+    busy = false; render(); Sheet.savePhoto(key);
+  }
+  for (const id of ['cam', 'cam2']) document.getElementById(id).addEventListener('change', e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) scanPhoto(f); });
+  window.__scanForTest = scanPhoto;
+
+  function openSample(){
+    document.getElementById('dlgTitle').textContent = 'Sample receipt (fictional) · photograph this screen';
+    document.getElementById('dlgBody').innerHTML = `<div style="background:#fff;padding:10px;display:flex;justify-content:center">${DOCS.A.html.replace('class="paper"', 'class="paper" style="font-size:16px;width:auto;max-width:100%;white-space:pre-wrap"')}</div>`;
+    document.getElementById('dlg').showModal();
+  }
+
+  // ---------- Google Sheet connection ----------
+  // The sheet is the shared copy of the ledger. Every change here is written to it, and
+  // opening the app (or coming back to it) pulls the latest, including edits made in the sheet.
+  // BRIDGE_URL can be filled in after deploying apps-script/Code.gs; the access code is never stored in this file.
+  const BRIDGE_URL = '';
+  const Sheet = (() => {
+    const BRIDGE_RE = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]{20,200}\/exec$/;
+    const SHEET_RE = /^https:\/\/docs\.google\.com\/spreadsheets\/d\/[\w-]{20,100}(\/[\w?=&#.\-]*)?$/;
+    const DRIVE_RE = /^https:\/\/drive\.google\.com\/[\w\-/?=&.]{1,200}$/;
+    const LS = 'rr-sheet-v1';
+    let cfg = {}; try { cfg = JSON.parse(localStorage.getItem(LS) || '{}') || {}; } catch { cfg = {}; }
+    if (!cfg.url && BRIDGE_URL) cfg.url = BRIDGE_URL;
+    let lastPullAt = 0, state = 'off', lastSync = null, errMsg = '', synced = {}, syncedMem = {}, quiet = false, timer = null, inflight = null;
+    const save = () => localStorage.setItem(LS, JSON.stringify(cfg));
+    const connected = () => !!(cfg.url && cfg.code && BRIDGE_RE.test(cfg.url));
+
+    async function call(action, extra){
+      const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 30000);
+      try {
+        const res = await fetch(cfg.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action, code: cfg.code }, extra || {})), signal: ctl.signal, redirect: 'follow' });
+        const j = await res.json();
+        if (!j || j.ok !== true) throw new Error(j && j.error === 'not authorized' ? 'auth' : 'bridge');
+        if (typeof j.sheetUrl === 'string' && SHEET_RE.test(j.sheetUrl)) { cfg.sheetUrl = j.sheetUrl; save(); }
+        return j;
+      } finally { clearTimeout(to); }
+    }
+    const snap = r => JSON.stringify({ id: r.id, date: r.date || '', vendor: r.vendor || '', raw: r.raw || '', desc: r.desc || '', amount: r.amount ?? null, tax: r.tax ?? null,
+      method: r.method || '', cat: r.cat, conf: r.conf, status: r.status, reason: r.status === 'review' ? (r.reason || '') : '', flag: r.status === 'review' ? (r.flag || '') : '',
+      excluded: !!r.excluded, source: r.src.length ? r.src.map(x => x.label).join(' + ') : (r.sourceText || ''), photo: r.photoUrl || '', match: r.match || '' });
+    function setState(s, msg){ state = s; errMsg = msg || ''; document.querySelectorAll('[data-dot]').forEach(d => d.className = 'dot ' + (s === 'ok' ? 'ok' : s === 'busy' ? 'busy' : s === 'err' ? 'err' : '')); if (document.getElementById('sheetDlg').open) panel(); }
+    const fail = e => { setState('err', e && e.message === 'auth' ? 'The access code was not accepted.' : 'Could not reach the sheet. Changes are kept here and will be sent when it\'s back.'); };
+
+    // push local changes (debounced)
+    function changed(){ if (!connected() || quiet) return; clearTimeout(timer); timer = setTimeout(flush, 700); }
+    async function flush(){
+      if (!connected()) return;
+      if (inflight) { await inflight; }
+      const now = {}; rows.forEach(r => { now[r.id] = snap(r); });
+      const ups = rows.filter(r => synced[r.id] !== now[r.id]).map(r => JSON.parse(now[r.id]));
+      const gone = Object.keys(synced).filter(id => !(id in now));
+      const mem = Object.entries(memory).filter(([k, v]) => syncedMem[k] !== v.vendor + '|' + v.cat);
+      if (!ups.length && !gone.length && !mem.length) return;
+      setState('busy');
+      inflight = (async () => {
+        try {
+          for (let i = 0; i < ups.length; i += 50) await call('upsert', { rows: ups.slice(i, i + 50) });
+          for (let i = 0; i < gone.length; i += 50) await call('remove', { ids: gone.slice(i, i + 50) });
+          for (const [raw, v] of mem) { await call('remember', { raw, vendor: v.vendor, cat: v.cat }); syncedMem[raw] = v.vendor + '|' + v.cat; }
+          ups.forEach(u => { synced[u.id] = now[u.id]; }); gone.forEach(id => { delete synced[id]; });
+          lastSync = new Date(); setState('ok');
+        } catch (e) { fail(e); }
+        finally { inflight = null; }
+      })();
+      return inflight;
+    }
+
+    const pending = () => rows.some(r => synced[r.id] !== snap(r)) || Object.keys(synced).some(id => !rows.some(r => r.id === id)) || Object.entries(memory).some(([k, v]) => syncedMem[k] !== v.vendor + '|' + v.cat);
+    // pull the sheet into the app
+    async function pull(first){
+      if (!connected()) return false;
+      setState('busy');
+      try {
+        clearTimeout(timer); timer = null; if (!first) await flush();
+        if (!first && pending()) { setState('err', 'Could not reach the sheet. Changes are kept here and will be sent when it\'s back.'); return false; } // never overwrite unsent work
+        const j = await call('list'); lastPullAt = Date.now();
+        if (busy || (!first && pending())) { setState('ok'); changed(); return false; } // something changed while fetching: keep local work, push it
+        const labelDoc = l => /^Receipt BW-/.test(l) ? 'A' : /^Invoice LCC-/.test(l) ? 'B' : /^Statement line/.test(l) ? 'C' : null;
+        const loaded = (Array.isArray(j.rows) ? j.rows : []).slice(0, 2000).filter(o => o && typeof o.id === 'string' && /^[\w-]{1,40}$/.test(o.id)).map(o => {
+          const sourceText = String(o.source || '').slice(0, 200), photoUrl = DRIVE_RE.test(o.photo || '') ? o.photo : '';
+          const src = sourceText ? sourceText.split(' + ').map(label => { const d = labelDoc(label); return d ? { doc: d, l: [], label } : (photoUrl ? { url: photoUrl, label } : null); }) : [];
+          const r = { id: o.id, date: /^\d{4}-\d\d-\d\d$/.test(o.date) ? o.date : null, dateText: 'date missing', vendor: String(o.vendor || 'Unknown vendor'), raw: String(o.raw || ''), desc: String(o.desc || ''),
+            amount: typeof o.amount === 'number' ? o.amount : null, tax: typeof o.tax === 'number' ? o.tax : null, method: String(o.method || ''), cat: CATS.includes(o.cat) ? o.cat : 'Uncategorized (needs review)',
+            conf: ['High', 'Medium', 'Low'].includes(o.conf) ? o.conf : 'Low', status: ['auto', 'review', 'approved'].includes(o.status) ? o.status : 'review', reason: String(o.reason || 'Changed in the sheet. Please check.'),
+            flag: ['date', 'total', 'dup', 'unknown'].includes(o.flag) ? o.flag : null, excluded: o.excluded === true, match: String(o.match || '') || null, photoUrl, sourceText,
+            src: src.every(Boolean) ? src : [], photo: /^Photo /.test(sourceText), kind: /Statement line/.test(sourceText) && !/Receipt|Photo/.test(sourceText) ? 'card' : 'receipt' };
+          if (r.status === 'review' && !r.flag) r.status = 'auto';
+          return r;
+        });
+        quiet = true;
+        rows = loaded; memory = {}; syncedMem = {};
+        (Array.isArray(j.memory) ? j.memory : []).slice(0, 500).forEach(m => { if (m && m.raw && m.vendor) { memory[m.raw] = { vendor: String(m.vendor).slice(0, 80), cat: CATS.includes(m.cat) ? m.cat : 'Uncategorized (needs review)' }; syncedMem[m.raw] = memory[m.raw].vendor + '|' + memory[m.raw].cat; } });
+        synced = {}; rows.forEach(r => { synced[r.id] = snap(r); });
+        seq = rows.reduce((m, r) => { const n = parseInt((r.id.match(/(\d+)$/) || [])[1], 10); return n > m ? n : m; }, 0);
+        done = {}; rows.forEach(r => r.src.forEach(x => { if (x.doc && DOCS[x.doc]) done[x.doc] = true; }));
+        renderInbox(); render(); quiet = false;
+        lastSync = new Date(); setState('ok'); return true;
+      } catch (e) { quiet = false; fail(e); return false; }
+    }
+
+    async function savePhoto(key){
+      if (!connected() || !cfg.photos || !PHOTOS[key]) return;
+      try {
+        const j = await call('photo', { id: 'photo-' + Date.now() + '-' + key, dataUrl: PHOTOS[key].url });
+        if (typeof j.url !== 'string' || !DRIVE_RE.test(j.url)) return;
+        const r = rows.find(x => x.src.some(s => s.doc === key)); if (r) { r.photoUrl = j.url; render(); }
+      } catch (e) { fail(e); }
+    }
+
+    function panel(){
+      const b = document.getElementById('shBody'), t = v => esc(v);
+      if (!connected()){
+        b.innerHTML = `<p style="margin-top:0">Connect this app to your Google Sheet. Everything you scan or approve is written to the sheet, and changes made in the sheet show up here.</p>
+          <form class="sh-form" id="shForm" autocomplete="off">
+            <label>Sheet connection link <input type="url" id="shUrl" required maxlength="260" placeholder="https://script.google.com/macros/s/…/exec" value="${t(cfg.url || '')}"></label>
+            <label>Access code <input type="password" id="shCode" required minlength="8" maxlength="100"></label>
+            <label style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" id="shPhotos" ${cfg.photos !== false ? 'checked' : ''}> Save scanned photos to Google Drive and link them in the sheet</label>
+            ${errMsg ? `<div class="sh-err">${t(errMsg)}</div>` : ''}
+            <button class="btn" type="submit">Connect</button>
+          </form>
+          <details style="margin-top:14px"><summary>Where do I get these?</summary><ol class="sh-steps">
+            <li>Open the Google Sheet → Extensions → Apps Script, and paste in the bridge script (provided).</li>
+            <li>Project Settings → Script properties → add <b>ACCESS_CODE</b> with a code you choose.</li>
+            <li>Run <b>setup</b> once, then Deploy → New deployment → Web app (Execute as: Me, Who has access: Anyone).</li>
+            <li>Paste the Web app link above with your access code. Each phone or computer connects once.</li></ol></details>`;
+        document.getElementById('shForm').onsubmit = async e => {
+          e.preventDefault();
+          const url = document.getElementById('shUrl').value.trim(), code = document.getElementById('shCode').value;
+          if (!BRIDGE_RE.test(url)) { setState('err', 'That link should start with https://script.google.com/macros/s/ and end in /exec.'); return; }
+          if (code.length < 8 || code.length > 100) { setState('err', 'The access code is at least 8 characters.'); return; }
+          cfg = { url, code, photos: document.getElementById('shPhotos').checked }; save();
+          const had = rows.slice();
+          if (await pull(true)) { if (had.length && !rows.length) { quiet = true; rows = had; quiet = false; render(); } }
+          else { cfg.code = ''; save(); }
+          panel();
+        };
+        return;
+      }
+      const when = lastSync ? lastSync.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : 'not yet';
+      const label = state === 'busy' ? 'Syncing…' : state === 'err' ? t(errMsg) : `Connected · synced ${t(when)}`;
+      const list = rows.slice().sort((a, c) => (c.date || '9') > (a.date || '9') ? 1 : -1);
+      b.innerHTML = `<div class="sh-status"><span class="dot ${state === 'ok' ? 'ok' : state === 'busy' ? 'busy' : state === 'err' ? 'err' : ''}"></span>${label}</div>
+        ${cfg.sheetUrl ? `<a class="sh-open" href="${t(cfg.sheetUrl)}" target="_blank" rel="noopener">Open in Google Sheets ↗</a>` : ''}
+        <div class="sh-tools"><button class="btn ghost small" id="shPull">Refresh from sheet</button><button class="btn ghost small" id="shOff">Disconnect this device</button>
+          <label style="display:flex;gap:6px;align-items:center;font-size:.85rem"><input type="checkbox" id="shPhotos2" ${cfg.photos ? 'checked' : ''}> Save photos to Drive</label></div>
+        ${list.length ? `<table class="sh-table"><thead><tr><th>Date</th><th>Vendor</th><th>Amount</th><th>Category</th><th>Status</th><th></th></tr></thead><tbody>${list.map(r => `<tr>
+          <td data-label="Date">${r.date ? t(fmtDate(r.date)) : '<span class="muted">missing</span>'}</td><td data-label="Vendor"><b>${t(r.vendor)}</b></td>
+          <td data-label="Amount" class="num">${r.amount != null ? money(r.amount) : '<span class="muted">missing</span>'}</td><td data-label="Category">${t(r.cat)}</td>
+          <td data-label="Status"><span class="pill ${r.status === 'auto' ? 's-auto' : r.status === 'review' ? 's-review' : 's-approved'}">${r.excluded ? 'Set aside' : r.status === 'auto' ? 'Auto-filled' : r.status === 'review' ? 'Needs review' : 'Approved'}</span></td>
+          <td data-label="">${r.status === 'auto' ? `<button class="btn ok small" data-approve="${t(r.id)}">Approve</button> ` : ''}<button class="btn ghost small" data-remove="${t(r.id)}" aria-label="Remove ${t(r.vendor)} from the sheet">Remove</button></td></tr>`).join('')}</tbody></table>`
+          : '<p class="muted">The sheet is empty. Scan a receipt or read a sample document and it will appear here and in the sheet.</p>'}`;
+      document.getElementById('shPull').onclick = () => pull();
+      document.getElementById('shOff').onclick = () => { cfg = { url: cfg.url, photos: cfg.photos }; save(); synced = {}; syncedMem = {}; setState('off'); panel(); };
+      document.getElementById('shPhotos2').onchange = e => { cfg.photos = e.target.checked; save(); };
+    }
+    function open(){ panel(); const d = document.getElementById('sheetDlg'); if (!d.open) d.showModal(); }
+    const stale = () => Date.now() - lastPullAt > 60000;
+    return { connected, changed, pull, savePhoto, open, panel, flush, stale };
+  })();
+  document.addEventListener('click', e => {
+    const t = e.target.closest('[data-sheet],[data-remove]'); if (!t) return;
+    if (t.dataset.sheet) Sheet.open();
+    else if (t.dataset.remove && confirm('Remove this row from the spreadsheet and the Google Sheet?')) { rows = rows.filter(r => r.id !== t.dataset.remove); render(); }
+  });
+  document.getElementById('shClose').onclick = () => document.getElementById('sheetDlg').close();
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Sheet.connected() && !busy && Sheet.stale()) Sheet.pull(); });
+
+  reset();
+  Sheet.pull();
+})();
+</script>
+</body>
+</html>
