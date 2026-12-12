@@ -98,6 +98,30 @@ a{color:inherit}
   .ember-field{display:none}
 }
 
+/* ---------- breathe love d e e p ambient glow ----------
+   JS-toggled (setPlaying in shared.js, via initMiniPlayer): a fixed warm
+   radial wash behind all page content that fades in only while breathe
+   love d e e p itself is actually playing, and slowly pulses once it is -
+   the site "breathing" along with the album, on every page the shared
+   mini-player can reach, not just the album page. */
+.bld-glow{
+  position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(60% 50% at 50% 38%, rgba(201,138,69,.22), transparent 70%);
+  opacity:0;
+  transition:opacity 1.4s ease;
+}
+.bld-glow.is-active{
+  opacity:.55;
+  animation:bld-breathe 4.2s ease-in-out infinite;
+}
+@keyframes bld-breathe{
+  0%,100%{opacity:.4}
+  50%{opacity:.85}
+}
+@media (prefers-reduced-motion: reduce){
+  .bld-glow.is-active{opacity:.55;animation:none}
+}
+
 /* ---------- shared nav: staggered menu (react-bits StaggeredMenu, adapted) ---------- */
 .staggered-menu-wrapper{position:fixed;inset:0;z-index:100;pointer-events:none}
 .staggered-menu-header{
@@ -582,19 +606,24 @@ a{color:inherit}
 /* active: the record takes the sleeve's exact footprint (same inset:0
    box) so the crossfade reads as one swapping for the other in place */
 .listen__vinyl{
-  --disc-a:#0f3535;--disc-b:#1f5555;
   position:absolute;inset:0;border-radius:999px;
   box-shadow:0 20px 60px rgba(0,0,0,.55);
   opacity:0;transform:scale(.92);pointer-events:none;
   transition:opacity .4s ease, transform .4s ease;
 }
-.listen__stage.is-playing .listen__vinyl{opacity:1;transform:scale(1);pointer-events:auto}
+/* draggable while actually playing (see initVinylScrub in shared.js):
+   touch-action:none stops touch-drag from also scrolling the page. */
+.listen__stage.is-playing .listen__vinyl{opacity:1;transform:scale(1);pointer-events:auto;cursor:grab;touch-action:none}
+.listen__stage.is-playing .listen__vinyl.is-scrubbing{cursor:grabbing}
 /* the spin layer rotates independently of the outer disc's fade/scale
-   transition, same motif as the discography's release__disc-spin */
+   transition. A real pressed-vinyl black: a dark radial sheen plus fine
+   concentric grooves, so the center label (the album art) reads as sitting
+   on an actual record rather than a flat color chip. */
 .listen__vinyl-spin{
   position:absolute;inset:0;border-radius:999px;
-  background:radial-gradient(circle at 34% 30%, var(--disc-b) 0%, var(--disc-a) 78%);
-  transition:background .3s ease;
+  background:
+    repeating-radial-gradient(circle at 50% 50%, rgba(255,255,255,.05) 0 1px, transparent 1px 4px),
+    radial-gradient(circle at 34% 30%, #2b2b2b 0%, #0c0c0c 70%, #000 100%);
 }
 .listen__stage.is-playing .listen__vinyl-spin{animation:release-disc-spin 2.6s linear infinite}
 .listen__vinyl-label{
@@ -637,7 +666,6 @@ a{color:inherit}
   width:56px;height:56px;border-radius:6px;position:relative;cursor:pointer;
   background:var(--velvet-deep);border:1px solid rgba(239,230,216,.12);
   transition:border-color .2s ease,transform .2s ease;
-  --disc-a:#0f3535;--disc-b:#1f5555;
 }
 .listen__track:hover{border-color:var(--brass);transform:translateY(-2px) scale(1.08);z-index:5}
 .listen__track.is-active{border-color:var(--brass);box-shadow:0 0 0 1px var(--brass);z-index:4}
@@ -660,7 +688,9 @@ a{color:inherit}
 }
 .listen__track-disc-spin{
   position:absolute;inset:0;border-radius:999px;
-  background:radial-gradient(circle at 34% 30%, var(--disc-b) 0%, var(--disc-a) 78%);
+  background:
+    repeating-radial-gradient(circle at 50% 50%, rgba(255,255,255,.05) 0 1px, transparent 1px 4px),
+    radial-gradient(circle at 34% 30%, #2b2b2b 0%, #0c0c0c 70%, #000 100%);
 }
 .listen__track.is-active.is-playing .listen__track-disc-spin{
   animation:release-disc-spin 2.6s linear infinite;

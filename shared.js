@@ -247,6 +247,128 @@ window.griotLoadSpotifyIframeApi = loadSpotifyIframeApi;
 // (#listenVinyl, #sleeveArt, #listenTracks, #listenStage) since they don't
 // exist on the other pages, and the player still works there, just without
 // those extra visuals.
+// Lets the big hero vinyl (#listenVinyl, only interactive while
+// .listen__stage carries .is-playing - see shared.css) be grabbed and
+// spun like a real record to scrub playback back or forth, with a vinyl
+// scratch SFX that tracks how fast it's being spun. `onScrubbed` is called
+// once per drag that actually moved the disc, so the caller can swallow
+// the click its pointerup would otherwise also fire on the stage.
+function initVinylScrub(vinyl, stage, widget, onScrubbed) {
+  if (!vinyl) return;
+  const spin = vinyl.querySelector('.listen__vinyl-spin');
+  const MS_PER_ROTATION = 9000; // one full turn of the disc scrubs ~9s of audio
+  const sfx = createVinylScrubSfx();
+
+  let dragging = false;
+  let lastAngle = 0;
+  let totalDeg = 0;
+  let startPositionMs = 0;
+
+  function angleFromEvent(e) {
+    const rect = vinyl.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    return Math.atan2(e.clientY - cy, e.clientX - cx) * (180 / Math.PI);
+  }
+
+  function onPointerDown(e) {
+    if (!stage.classList.contains('is-playing')) return;
+    dragging = true;
+    totalDeg = 0;
+    lastAngle = angleFromEvent(e);
+    vinyl.classList.add('is-scrubbing');
+    if (spin) spin.style.animationPlayState = 'paused';
+    widget.getPosition((ms) => { startPositionMs = ms || 0; });
+    sfx.start();
+    try { vinyl.setPointerCapture(e.pointerId); } catch (err) {}
+    e.preventDefault();
+  }
+
+  function onPointerMove(e) {
+    if (!dragging) return;
+    const angle = angleFromEvent(e);
+    let diff = angle - lastAngle;
+    if (diff > 180) diff -= 360;
+    if (diff < -180) diff += 360;
+    totalDeg += diff;
+    lastAngle = angle;
+    if (spin) spin.style.transform = `rotate(${totalDeg}deg)`;
+    const targetMs = Math.max(0, startPositionMs + (totalDeg / 360) * MS_PER_ROTATION);
+    widget.seekTo(targetMs);
+    sfx.update(diff);
+  }
+
+  function endDrag(e) {
+    if (!dragging) return;
+    dragging = false;
+    vinyl.classList.remove('is-scrubbing');
+    if (spin) { spin.style.animationPlayState = ''; spin.style.transform = ''; }
+    sfx.stop();
+    try { vinyl.releasePointerCapture(e.pointerId); } catch (err) {}
+    if (Math.abs(totalDeg) > 2) onScrubbed();
+  }
+
+  vinyl.addEventListener('pointerdown', onPointerDown);
+  vinyl.addEventListener('pointermove', onPointerMove);
+  vinyl.addEventListener('pointerup', endDrag);
+  vinyl.addEventListener('pointercancel', endDrag);
+}
+
+// A soft, filtered-noise "needle drag" sound for the vinyl scrub above,
+// synthesized with Web Audio (no audio file to ship/load). Loudness and
+// tone both track how fast the disc is being spun, so a slow nudge reads
+// as a light touch and a fast spin reads as a proper scratch.
+function createVinylScrubSfx() {
+  let ctx = null;
+  let source = null;
+  let filter = null;
+  let gain = null;
+
+  function ensureCtx() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!ctx) ctx = new AC();
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+
+  return {
+    start() {
+      const c = ensureCtx();
+      if (!c) return;
+      const buffer = c.createBuffer(1, c.sampleRate, c.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+      source = c.createBufferSource();
+      source.buffer = buffer;
+      source.loop = true;
+      filter = c.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = 500;
+      filter.Q.value = 0.9;
+      gain = c.createGain();
+      gain.gain.value = 0.0001;
+      source.connect(filter).connect(gain).connect(c.destination);
+      source.start();
+    },
+    update(degPerMove) {
+      if (!gain || !filter || !ctx) return;
+      const speed = Math.min(60, Math.abs(degPerMove));
+      const level = Math.min(0.22, 0.03 + speed * 0.006);
+      const freq = 350 + speed * 22;
+      gain.gain.setTargetAtTime(level, ctx.currentTime, 0.03);
+      filter.frequency.setTargetAtTime(freq, ctx.currentTime, 0.04);
+    },
+    stop() {
+      if (!gain || !ctx) return;
+      gain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.08);
+      const dyingSource = source;
+      setTimeout(() => { try { dyingSource.stop(); } catch (err) {} }, 220);
+      source = null; filter = null; gain = null;
+    },
+  };
+}
+
 function initMiniPlayer() {
   const miniPlayer = document.getElementById('miniPlayer');
   if (!miniPlayer) return;
@@ -292,8 +414,19 @@ function initMiniPlayer() {
   const BLD_URL = 'https://soundcloud.com/mal-griot/sets/breathelovedeep';
   let isBLDActive = true;
   let currentReleaseUrl = BLD_URL;
-  const sampleCanvas = document.createElement('canvas');
-  const sampleCtx = sampleCanvas.getContext('2d');
+
+  // Fixed ambient wash (see .bld-glow in shared.css) that fades in and
+  // breathes only while breathe love d e e p is actually playing, on
+  // whatever page it's playing from. Shared across every renderChrome()
+  // page, same as the mini-player itself, so create it once here rather
+  // than only on the album page.
+  let bldGlowEl = document.querySelector('.bld-glow');
+  if (!bldGlowEl) {
+    bldGlowEl = document.createElement('div');
+    bldGlowEl.className = 'bld-glow';
+    bldGlowEl.setAttribute('aria-hidden', 'true');
+    document.body.prepend(bldGlowEl);
+  }
 
   // --- Cross-page playback resume -----------------------------------------
   // Full page navigations on this static site tear down the audio/iframes
@@ -357,22 +490,6 @@ function initMiniPlayer() {
     else persistSoundCloudState(true);
   });
 
-  function tintDiscFromArt(el, img) {
-    try {
-      sampleCanvas.width = 1;
-      sampleCanvas.height = 1;
-      sampleCtx.drawImage(img, 0, 0, 1, 1);
-      const d = sampleCtx.getImageData(0, 0, 1, 1).data;
-      const r = d[0], g = d[1], b = d[2];
-      const dark = `rgb(${Math.round(r * 0.35)},${Math.round(g * 0.35)},${Math.round(b * 0.35)})`;
-      const light = `rgb(${Math.round(Math.min(255, r * 0.7 + 40))},${Math.round(Math.min(255, g * 0.7 + 40))},${Math.round(Math.min(255, b * 0.7 + 40))})`;
-      el.style.setProperty('--disc-a', dark);
-      el.style.setProperty('--disc-b', light);
-    } catch (e) {
-      // Tainted canvas (CORS) or decode failure: leave the default teal tint.
-    }
-  }
-
   function dismissTour() {
     if (miniTour) miniTour.classList.remove('is-visible');
     miniPlayer.classList.remove('is-pulsing');
@@ -392,6 +509,7 @@ function initMiniPlayer() {
       const activeTile = tracksWrap.querySelector('.listen__track.is-active');
       if (activeTile) activeTile.classList.toggle('is-playing', bldPlaying);
     }
+    bldGlowEl.classList.toggle('is-active', bldPlaying);
     if (isPlaying) dismissTour();
   }
 
@@ -428,11 +546,6 @@ function initMiniPlayer() {
     if (isBLDActive && sleeveArt && bigArt) {
       sleeveArt.src = bigArt;
       if (vinylLabel) vinylLabel.src = bigArt;
-      if (vinyl) {
-        const applyVinylTint = () => tintDiscFromArt(vinyl, sleeveArt);
-        if (sleeveArt.complete && sleeveArt.naturalWidth) applyVinylTint();
-        else sleeveArt.addEventListener('load', applyVinylTint, { once: true });
-      }
     }
     if (miniArt && bigArt) miniArt.src = bigArt;
     if (isBLDActive && tracksWrap) {
@@ -465,12 +578,6 @@ function initMiniPlayer() {
         `<span class="num">${String(i + 1).padStart(2, '0')}</span>` +
         `<span class="listen__track-tip">${trackTitle}</span>`;
       tile.setAttribute('tabindex', '0');
-      const artImg = tile.querySelector('.listen__track-art');
-      if (artImg) {
-        const apply = () => tintDiscFromArt(tile, artImg);
-        if (artImg.complete && artImg.naturalWidth) apply();
-        else artImg.addEventListener('load', apply, { once: true });
-      }
       tile.addEventListener('click', (e) => {
         e.stopPropagation();
         // A Discography release may have since taken over this shared widget,
@@ -480,12 +587,14 @@ function initMiniPlayer() {
         // and this tile row itself get fully re-synced too, not just the audio.
         if (isBLDActive) {
           widget.skip(i);
+          widget.seekTo(0); // always start the picked track from its own beginning
           widget.play();
           return;
         }
         const onReady = () => {
           window.removeEventListener('griot:release-ready', onReady);
           widget.skip(i);
+          widget.seekTo(0);
           widget.play();
         };
         window.addEventListener('griot:release-ready', onReady);
@@ -571,19 +680,44 @@ function initMiniPlayer() {
       if (externalSource) { if (externalSource.onNext) externalSource.onNext(); return; }
       widget.next();
     });
+    // A single click restarts the current track from 0:00; a second click
+    // within the window below counts as a double-click and skips to the
+    // previous track instead. Counted by hand (rather than a native
+    // 'dblclick' listener) so exactly one of the two actions ever fires.
+    let prevClickCount = 0;
+    let prevClickTimer = null;
     miniPrevBtn.addEventListener('click', () => {
-      if (externalSource) { if (externalSource.onPrev) externalSource.onPrev(); return; }
-      widget.prev();
+      prevClickCount++;
+      if (prevClickCount === 1) {
+        prevClickTimer = setTimeout(() => {
+          prevClickCount = 0;
+          if (externalSource) { if (externalSource.onPrev) externalSource.onPrev(); return; }
+          widget.seekTo(0);
+        }, 280);
+      } else {
+        clearTimeout(prevClickTimer);
+        prevClickCount = 0;
+        if (externalSource) { if (externalSource.onPrev) externalSource.onPrev(); return; }
+        widget.prev();
+      }
     });
 
     if (stage) {
-      stage.addEventListener('click', togglePlay);
+      // A vinyl drag (see initVinylScrub below) ends with a pointerup that
+      // also fires a click on the stage; swallow exactly that one click so
+      // scrubbing never also toggles play/pause.
+      let swallowStageClick = false;
+      stage.addEventListener('click', () => {
+        if (swallowStageClick) { swallowStageClick = false; return; }
+        togglePlay();
+      });
       stage.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           togglePlay();
         }
       });
+      initVinylScrub(vinyl, stage, widget, () => { swallowStageClick = true; });
     }
 
     // Resume a SoundCloud track left playing (or paused) on a previous page.
