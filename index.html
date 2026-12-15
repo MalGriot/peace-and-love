@@ -181,43 +181,27 @@
   .home-bar a[data-tip]:hover::before{opacity:1}
 
   .accordion{
-    position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;
-    scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch;
+    position:absolute;inset:0;display:flex;overflow:hidden;
   }
-  .accordion::-webkit-scrollbar{display:none}
   .acc-item{
-    position:relative;flex:0 0 20vw;width:20vw;height:100%;overflow:hidden;display:block;
+    position:relative;flex:0 0 9vw;width:9vw;height:100%;overflow:hidden;display:block;
     text-decoration:none;cursor:pointer;
     transition:flex .6s cubic-bezier(.22,.9,.3,1);
   }
-  .accordion.has-active .acc-item.is-active{flex:0 0 40vw}
+  .accordion.has-active .acc-item.is-active{flex:0 0 37vw}
 
   .acc-item__texbg{
-    position:absolute;inset:0;background-size:cover;background-position:center;
-    filter:saturate(.85) brightness(.48);
+    position:absolute;inset:-6%;background-size:cover;background-position:center;
+    filter:saturate(.85) brightness(.48) url(#texbgMelt1);
     opacity:1;transition:opacity .5s ease;
-    animation:texbg-drift 26s ease-in-out infinite;
   }
-  @keyframes texbg-drift{
-    0%,100%{transform:translateY(0) scale(1)}
-    8%{transform:translateY(-5%) scale(1)}
-    16%{transform:translateY(-5%) scale(1.12)}
-    24%{transform:translateY(-5%) scale(1)}
-    38%{transform:translateY(-5%) scale(1)}
-    46%{transform:translateY(0) scale(1)}
-    54%{transform:translateY(5%) scale(1)}
-    62%{transform:translateY(5%) scale(1.12)}
-    70%{transform:translateY(5%) scale(1)}
-    84%{transform:translateY(5%) scale(1)}
-    92%{transform:translateY(0) scale(1)}
-  }
-  .acc-item:nth-of-type(2) .acc-item__texbg{animation-delay:-3.2s}
-  .acc-item:nth-of-type(3) .acc-item__texbg{animation-delay:-6.5s}
-  .acc-item:nth-of-type(4) .acc-item__texbg{animation-delay:-9.7s}
-  .acc-item:nth-of-type(5) .acc-item__texbg{animation-delay:-13s}
-  .acc-item:nth-of-type(6) .acc-item__texbg{animation-delay:-16.2s}
-  .acc-item:nth-of-type(7) .acc-item__texbg{animation-delay:-19.5s}
-  .acc-item:nth-of-type(8) .acc-item__texbg{animation-delay:-22.7s}
+  .acc-item:nth-of-type(2) .acc-item__texbg{filter:saturate(.85) brightness(.48) url(#texbgMelt2)}
+  .acc-item:nth-of-type(3) .acc-item__texbg{filter:saturate(.85) brightness(.48) url(#texbgMelt3)}
+  .acc-item:nth-of-type(4) .acc-item__texbg{filter:saturate(.85) brightness(.48) url(#texbgMelt2)}
+  .acc-item:nth-of-type(5) .acc-item__texbg{filter:saturate(.85) brightness(.48) url(#texbgMelt1)}
+  .acc-item:nth-of-type(6) .acc-item__texbg{filter:saturate(.85) brightness(.48) url(#texbgMelt3)}
+  .acc-item:nth-of-type(7) .acc-item__texbg{filter:saturate(.85) brightness(.48) url(#texbgMelt1)}
+  .acc-item:nth-of-type(8) .acc-item__texbg{filter:saturate(.85) brightness(.48) url(#texbgMelt2)}
   .acc-item[data-tex="amber"] .acc-item__texbg{background-image:url(img/texture/amber.jpg)}
   .acc-item[data-tex="indigo"] .acc-item__texbg{background-image:url(img/texture/indigo.jpg)}
   .acc-item[data-tex="teal"] .acc-item__texbg{background-image:url(img/texture/teal.jpg)}
@@ -227,24 +211,11 @@
   .acc-item[data-tex="ember"] .acc-item__texbg{background-image:url(img/texture/ember.jpg)}
   /* About reuses the Releases amber texture (only 7 source images for 8 tiles) but
      mirrored and zoomed so the two closed tiles never read as the same background */
-  .acc-item[data-key="about"] .acc-item__texbg{background-position:30% 70%;animation-name:texbg-drift-about}
-  @keyframes texbg-drift-about{
-    0%,100%{transform:scaleX(-1) scale(1.4) translateY(0) scale(1)}
-    8%{transform:scaleX(-1) scale(1.4) translateY(-5%) scale(1)}
-    16%{transform:scaleX(-1) scale(1.4) translateY(-5%) scale(1.12)}
-    24%{transform:scaleX(-1) scale(1.4) translateY(-5%) scale(1)}
-    38%{transform:scaleX(-1) scale(1.4) translateY(-5%) scale(1)}
-    46%{transform:scaleX(-1) scale(1.4) translateY(0) scale(1)}
-    54%{transform:scaleX(-1) scale(1.4) translateY(5%) scale(1)}
-    62%{transform:scaleX(-1) scale(1.4) translateY(5%) scale(1.12)}
-    70%{transform:scaleX(-1) scale(1.4) translateY(5%) scale(1)}
-    84%{transform:scaleX(-1) scale(1.4) translateY(5%) scale(1)}
-    92%{transform:scaleX(-1) scale(1.4) translateY(0) scale(1)}
-  }
+  .acc-item[data-key="about"] .acc-item__texbg{transform:scaleX(-1) scale(1.4);background-position:30% 70%}
   .acc-item__texbg::after{
     content:'';position:absolute;inset:0;background:var(--gold);mix-blend-mode:color;opacity:.85;
   }
-  .acc-item.is-active .acc-item__texbg{opacity:0;animation-play-state:paused}
+  .acc-item.is-active .acc-item__texbg{opacity:0}
 
   .acc-item__photo{
     position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
@@ -471,6 +442,32 @@
     </a>
   </div>
 
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <!-- Slow feTurbulence/feDisplacementMap warp so closed thumbs' textures read as
+           melting and bubbling (like the warp-text effect on the Releases page) instead
+           of panning, which exposed hard edges when the layer moved past the tile. -->
+      <filter id="texbgMelt1" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.015 0.025" numOctaves="2" seed="2" result="n">
+          <animate attributeName="baseFrequency" values="0.012 0.02;0.022 0.03;0.012 0.02" dur="22s" repeatCount="indefinite"/>
+        </feTurbulence>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="16" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <filter id="texbgMelt2" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.018 0.03" numOctaves="2" seed="7" result="n">
+          <animate attributeName="baseFrequency" values="0.01 0.018;0.024 0.034;0.01 0.018" dur="26s" repeatCount="indefinite"/>
+        </feTurbulence>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="18" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <filter id="texbgMelt3" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.02 0.028" numOctaves="2" seed="13" result="n">
+          <animate attributeName="baseFrequency" values="0.014 0.024;0.026 0.036;0.014 0.024" dur="19s" repeatCount="indefinite"/>
+        </feTurbulence>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="14" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+    </defs>
+  </svg>
+
   <div class="accordion" id="accordion">
 
     <a href="releases.html" class="acc-item" data-key="discography" data-tex="amber">
@@ -682,39 +679,6 @@
 
   // On mobile, Releases opens by default on load, same as hovering it on desktop.
   if (stackedQuery.matches && activators[0]) activators[0]();
-
-  // Idle auto-scroll: slowly ping-pong the strip end-to-end while nothing is hovered
-  const AUTO_SCROLL_SPEED = 26; // px/sec
-  const AUTO_SCROLL_END_PAUSE = 5000; // ms to rest at each end
-  let autoScrollDir = 1;
-  let autoScrollPaused = false;
-  let autoScrollLastTs = null;
-  let autoScrollEndPauseUntil = 0;
-
-  const stepAutoScroll = (ts) => {
-    if (autoScrollLastTs == null) autoScrollLastTs = ts;
-    const dt = (ts - autoScrollLastTs) / 1000;
-    autoScrollLastTs = ts;
-
-    // Mobile stacks all thumbs to fit the viewport height, so there's nothing to scroll there.
-    if (!stackedQuery.matches && !autoScrollPaused && ts >= autoScrollEndPauseUntil) {
-      const max = accordion.scrollWidth - accordion.clientWidth;
-      if (max > 0) {
-        const current = accordion.scrollLeft;
-        let next = current + AUTO_SCROLL_SPEED * autoScrollDir * dt;
-        if (next >= max) { next = max; autoScrollDir = -1; autoScrollEndPauseUntil = ts + AUTO_SCROLL_END_PAUSE; }
-        else if (next <= 0) { next = 0; autoScrollDir = 1; autoScrollEndPauseUntil = ts + AUTO_SCROLL_END_PAUSE; }
-        accordion.scrollLeft = next;
-      }
-    }
-    requestAnimationFrame(stepAutoScroll);
-  };
-  requestAnimationFrame(stepAutoScroll);
-
-  accordion.addEventListener('mouseenter', () => { autoScrollPaused = true; });
-  accordion.addEventListener('mouseleave', () => { autoScrollPaused = false; autoScrollLastTs = null; });
-  accordion.addEventListener('touchstart', () => { autoScrollPaused = true; }, { passive: true });
-  accordion.addEventListener('touchend', () => { autoScrollPaused = false; autoScrollLastTs = null; });
 </script>
 </body>
 </html>
