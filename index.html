@@ -402,6 +402,11 @@
     .acc-item[data-key="hosting"] .acc-item__photo{object-position:55% 4% !important}
     .acc-item[data-key="poetry"] .acc-item__photo{object-position:50% 26% !important}
     .acc-item[data-key="acting"] .acc-item__photo{object-position:45% 20% !important}
+    /* these three keep their face too low once opened if left on the closed-state
+       crop above, since the box grows from a thin strip to a much taller panel */
+    .acc-item[data-key="hosting"].is-active .acc-item__photo{object-position:55% 18% !important}
+    .acc-item[data-key="poetry"].is-active .acc-item__photo{object-position:50% 32% !important}
+    .acc-item[data-key="acting"].is-active .acc-item__photo{object-position:45% 27% !important}
     .acc-item[data-key="voiceover"] .acc-item__photo{object-position:49% 36% !important}
     .acc-item[data-key="soundbaths"] .acc-item__photo{object-position:44% 11% !important}
     .acc-item[data-key="meditation"] .acc-item__photo{object-position:50% 0% !important}
