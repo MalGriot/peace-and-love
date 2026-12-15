@@ -181,15 +181,20 @@
   .home-bar a[data-tip]:hover::before{opacity:1}
 
   .accordion{
-    position:absolute;inset:0;display:flex;overflow:hidden;
+    position:absolute;inset:0;display:flex;overflow:hidden;background:#0b0a09;
   }
   .acc-item{
     position:relative;flex:1 1 0;width:auto;height:100%;overflow:hidden;display:block;
-    text-decoration:none;cursor:pointer;
-    transition:flex .6s cubic-bezier(.22,.9,.3,1);
+    text-decoration:none;cursor:pointer;--slant:0px;
+    clip-path:polygon(var(--slant) 0%, calc(100% - var(--slant)) 0%, 100% 100%, 0% 100%);
+    transition:flex .6s cubic-bezier(.22,.9,.3,1),clip-path .6s cubic-bezier(.22,.9,.3,1);
   }
-  .accordion.is-hovering .acc-item{flex:0 0 9vw}
-  .accordion.is-hovering .acc-item.is-active{flex:0 0 37vw}
+  /* Opening a thumb cuts its walls on a slant, like an eye opening; the other,
+     receding thumbs echo the same slant at a smaller scale. Rotated 90deg on
+     mobile (below) since the stack runs top-to-bottom there instead of
+     side-by-side. */
+  .accordion.is-hovering .acc-item{flex:0 0 9vw;--slant:10px}
+  .accordion.is-hovering .acc-item.is-active{flex:0 0 37vw;--slant:42px}
 
   .acc-item__texbg{
     position:absolute;inset:-6%;background-size:cover;background-position:center;
@@ -353,8 +358,11 @@
       --edge-clearance: calc(56px + 2 * clamp(16px,3vw,32px));
       flex-direction:column;overflow:hidden;
     }
-    .acc-item{flex:0 0 9% !important;width:100% !important;height:9%}
-    .accordion.has-active .acc-item.is-active{flex:0 0 37% !important}
+    .acc-item{
+      flex:0 0 9% !important;width:100% !important;height:9%;--slant:6px;
+      clip-path:polygon(0% 0%, 100% var(--slant), 100% calc(100% - var(--slant)), 0% 100%);
+    }
+    .accordion.has-active .acc-item.is-active{flex:0 0 37% !important;--slant:26px}
     /* closed thumbs are too short for the full cinematic gradient; a flat wash
        keeps every seam between stacked tiles even instead of a bright/dark line */
     .acc-item__scrim{background:rgba(8,7,6,.58)}
