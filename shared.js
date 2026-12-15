@@ -38,6 +38,7 @@ function renderChrome(active, base) {
     <div class="staggered-menu-wrapper">
       <header class="staggered-menu-header">
         <a href="${base}index.html" class="sm-logo"><img src="${base}img/brand/nav-mark-gold.png" alt="" class="sm-logo-img" width="22" height="22">Mal Griot</a>
+        <a href="${base}epk/Mal-Griot-EPK.pdf" class="sm-epk" download>Download EPK<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 21h16"/></svg></a>
         <button type="button" class="sm-toggle" aria-label="Open menu" aria-expanded="false">
           <span class="sm-toggle-text">Menu</span>
           <span class="sm-icon" aria-hidden="true">
@@ -58,6 +59,7 @@ function renderChrome(active, base) {
         <button type="button" class="sm-panel-close" aria-label="Close menu">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="4" x2="20" y2="20"/><line x1="20" y1="4" x2="4" y2="20"/></svg>
         </button>
+        <a href="${base}epk/Mal-Griot-EPK.pdf" class="sm-panel-epk" download>Download the EPK (PDF)</a>
         <ul class="sm-panel-list">${menuItemHtml}</ul>
         <div class="sm-theme">
           <h3 class="sm-theme-title">Appearance</h3>

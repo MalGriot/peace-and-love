@@ -163,13 +163,18 @@
     border:1px solid var(--line);padding:9px 18px;border-radius:999px;
   }
   .contact__foot{font-size:10px;color:var(--parchment-faint);letter-spacing:.06em;margin-top:.1in;}
+  a{color:inherit;text-decoration:none;}
+  a.dl{display:block;flex:none;line-height:0;}
+  .bio__photo a.dl,.split__photo a.dl{width:100%;height:100%;}
+  .cover > a.dl{position:absolute;inset:0;z-index:0;}
+  .contact__item .v a,.disco__row-title a,.disco__feature h3 a{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;}
 </style>
 </head>
 <body>
 
 <!-- PAGE 1: COVER -->
 <div class="page cover">
-  <img class="cover__img" src="cover.jpg" alt="Mal Griot performing live">
+  <a class="dl" href="https://malgriot.github.io/peace-and-love/epk/img/cover.jpg" download="cover.jpg" title="Click to download"><img class="cover__img" src="img/cover.jpg" alt="Mal Griot performing live"></a>
   <div class="cover__scrim"></div>
   <div class="cover__top">
     <img class="mark" src="logo/river-mark-grayscale-512.png" alt="Mal Griot mark">
@@ -186,11 +191,11 @@
 <!-- PAGE 2: BIO -->
 <div class="page bio">
   <div class="bio__top">
-    <div class="bio__photo"><img src="bio.jpg" alt="Mal Griot portrait"></div>
+    <div class="bio__photo"><a class="dl" href="https://malgriot.github.io/peace-and-love/epk/img/bio.jpg" download="bio.jpg" title="Click to download"><img src="img/bio.jpg" alt="Mal Griot portrait"></a></div>
     <div class="bio__body">
       <span class="eyebrow">About</span>
       <h2>the sound moves slow, so it lasts.</h2>
-      <p>Born and raised between Brooklyn and Queens, New York, on soul records and church harmonies, Mal Griot is a vocalist, spoken-word artist, and voice actor now based in India. His work moves across Afro-house, funk, and soul: low end that holds you, vocals that get close to the mic and stay there.</p>
+      <p>Born and raised in Queens, New York, on soul records and church harmonies, Mal Griot is a vocalist, spoken-word artist, and voice actor now based in India. His work moves across Afro-house, funk, and soul: low end that holds you, vocals that get close to the mic and stay there.</p>
       <p>Most recently heard on <em>breathe love d e e p</em>, ten pieces about stillness, breath, and the space between one thought and the next, and on "I Tried It" alongside producer Unnayanaa on Wind Horse Records, a track Magnetic Magazine called a fusion of "house grooves and poetic storytelling."</p>
       <p>Every performance is built to feel like an experience rather than a concert: transitions, lighting, atmosphere, and silence all matter as much as the notes.</p>
       <p class="bio__quote">"Create work that people return to years later."</p>
@@ -218,10 +223,10 @@
   <div class="disco__head"><h2>Selected Releases</h2></div>
 
   <div class="disco__feature">
-    <img class="disco__feature-art" src="art/breathe.jpg" alt="breathe love d e e p album art">
+    <a class="dl" href="https://malgriot.github.io/peace-and-love/epk/art/breathe.jpg" download="breathe.jpg" title="Click to download"><img class="disco__feature-art" src="art/breathe.jpg" alt="breathe love d e e p album art"></a>
     <div>
       <span class="tag">New Album | 2026</span>
-      <h3>breathe love d e e p</h3>
+      <h3><a href="https://soundcloud.com/mal-griot/sets/breathelovedeep">breathe love d e e p</a></h3>
       <p>A full-length body of work built on groove and restraint. Ten pieces about stillness, breath, and the space between one thought and the next.</p>
     </div>
   </div>
@@ -230,37 +235,37 @@
     <span class="lart"></span><span class="lyear">Year</span><span class="ltitle">Title</span><span class="ltype">Type / Label</span>
   </div>
   <div class="disco__row">
-    <img class="disco__row-art" src="art/i-tried-it.jpg" alt="">
+    <a class="dl" href="https://malgriot.github.io/peace-and-love/epk/art/i-tried-it.jpg" download="i-tried-it.jpg" title="Click to download"><img class="disco__row-art" src="art/i-tried-it.jpg" alt=""></a>
     <span class="disco__row-year">2025</span>
-    <span class="disco__row-title">I Tried It</span>
+    <span class="disco__row-title"><a href="https://open.spotify.com/track/5uvEb58GBUWOo8bfxhCy8v">I Tried It</a></span>
     <span class="disco__row-type">with Unnayanaa · Wind Horse Records · Spotify</span>
   </div>
   <div class="disco__row">
-    <img class="disco__row-art" src="art/toxic-baby.jpg" alt="">
+    <a class="dl" href="https://malgriot.github.io/peace-and-love/epk/art/toxic-baby.jpg" download="toxic-baby.jpg" title="Click to download"><img class="disco__row-art" src="art/toxic-baby.jpg" alt=""></a>
     <span class="disco__row-year">2026</span>
-    <span class="disco__row-title">Toxic Baby</span>
+    <span class="disco__row-title"><a href="https://open.spotify.com/album/6oilUaIrr7oAbkiXLKc00h">Toxic Baby</a></span>
+    <span class="disco__row-type">Album · Spotify</span>
+  </div>
+  <div class="disco__row">
+    <a class="dl" href="https://malgriot.github.io/peace-and-love/epk/art/free-fall.jpg" download="free-fall.jpg" title="Click to download"><img class="disco__row-art" src="art/free-fall.jpg" alt=""></a>
+    <span class="disco__row-year">2026</span>
+    <span class="disco__row-title"><a href="https://open.spotify.com/album/0mG2qACRHS8sHoyiniieFp">Free Fall</a></span>
     <span class="disco__row-type">EP · Spotify</span>
   </div>
   <div class="disco__row">
-    <img class="disco__row-art" src="art/free-fall.jpg" alt="">
+    <a class="dl" href="https://malgriot.github.io/peace-and-love/epk/art/helicopter-man.jpg" download="helicopter-man.jpg" title="Click to download"><img class="disco__row-art" src="art/helicopter-man.jpg" alt=""></a>
     <span class="disco__row-year">2026</span>
-    <span class="disco__row-title">Free Fall</span>
-    <span class="disco__row-type">EP · Spotify</span>
-  </div>
-  <div class="disco__row">
-    <img class="disco__row-art" src="art/helicopter-man.jpg" alt="">
-    <span class="disco__row-year">2026</span>
-    <span class="disco__row-title">Helicopter Man</span>
+    <span class="disco__row-title"><a href="https://open.spotify.com/track/3u1kmOSbXQtWsYg3q8KFMj">Helicopter Man</a></span>
     <span class="disco__row-type">EP · Spotify</span>
   </div>
   <div class="disco__row" style="border-bottom:none;">
-    <img class="disco__row-art" src="art/overmind.jpg" alt="">
+    <a class="dl" href="https://malgriot.github.io/peace-and-love/epk/art/overmind.jpg" download="overmind.jpg" title="Click to download"><img class="disco__row-art" src="art/overmind.jpg" alt=""></a>
     <span class="disco__row-year">2026</span>
-    <span class="disco__row-title">The Call of the Jungle (Overmind)</span>
+    <span class="disco__row-title"><a href="https://open.spotify.com/album/2IHKGSoXq9EUbaomNYdG88">The Call of the Jungle (Overmind)</a></span>
     <span class="disco__row-type">EP · Spotify</span>
   </div>
 
-  <p style="margin-top:.5in;font-size:11px;color:var(--parchment-faint);max-width:60ch;">Full catalog, including SoundCloud-only and unofficial uploads, at soundcloud.com/mal-griot and open.spotify.com/artist/61bgVlMQw2S0t6d8mVPVIS.</p>
+  <p style="margin-top:.5in;font-size:11px;color:var(--parchment-faint);max-width:60ch;">Full catalog, including SoundCloud-only and unofficial uploads, at <a href="https://soundcloud.com/mal-griot">soundcloud.com/mal-griot</a> and <a href="https://open.spotify.com/artist/61bgVlMQw2S0t6d8mVPVIS">open.spotify.com/artist/61bgVlMQw2S0t6d8mVPVIS</a>.</p>
 </div>
 
 <!-- PAGE 4: GALLERY -->
@@ -270,17 +275,17 @@
     <h2>Gallery</h2>
   </div>
   <div class="gallery__grid">
-    <img src="gallery-1.jpg" alt="Mal Griot portrait">
-    <img src="gallery-2.jpg" alt="Mal Griot in the studio">
-    <img src="gallery-3.jpg" alt="Mal Griot performing live">
-    <img src="gallery-4.jpg" alt="Mal Griot performing live">
+    <a class="dl" href="https://malgriot.github.io/peace-and-love/epk/img/gallery-1.jpg" download="gallery-1.jpg" title="Click to download"><img src="img/gallery-1.jpg" alt="Mal Griot portrait"></a>
+    <a class="dl" href="https://malgriot.github.io/peace-and-love/epk/img/gallery-2.jpg" download="gallery-2.jpg" title="Click to download"><img src="img/gallery-2.jpg" alt="Mal Griot in the studio"></a>
+    <a class="dl" href="https://malgriot.github.io/peace-and-love/epk/img/gallery-3.jpg" download="gallery-3.jpg" title="Click to download"><img src="img/gallery-3.jpg" alt="Mal Griot performing live"></a>
+    <a class="dl" href="https://malgriot.github.io/peace-and-love/epk/img/gallery-4.jpg" download="gallery-4.jpg" title="Click to download"><img src="img/gallery-4.jpg" alt="Mal Griot performing live"></a>
   </div>
 </div>
 
 <!-- PAGE 5: LIVE / VOICE -->
 <div class="page">
   <div class="split">
-    <div class="split__photo"><img src="live.jpg" alt="Mal Griot performing live"></div>
+    <div class="split__photo"><a class="dl" href="https://malgriot.github.io/peace-and-love/epk/img/live.jpg" download="live.jpg" title="Click to download"><img src="img/live.jpg" alt="Mal Griot performing live"></a></div>
     <div class="split__body">
       <div class="split__block">
         <span class="eyebrow">Live</span>
@@ -309,7 +314,7 @@
 
 <!-- PAGE 6: CONTACT -->
 <div class="page contact">
-  <img class="contact__bg" src="contact-bg.jpg" alt="">
+  <img class="contact__bg" src="img/contact-bg.jpg" alt="">
   <div class="contact__scrim"></div>
   <div class="contact__content">
     <img class="mark" src="logo/river-mark-grayscale-512.png" alt="" style="width:46px;height:46px;margin-bottom:22px;">
@@ -318,15 +323,15 @@
     <p class="lede">Booking a show, commissioning a voice-over, or setting up a session. Reach out and it goes straight to Mal.</p>
 
     <div class="contact__grid">
-      <div class="contact__item"><span class="k">Email</span><span class="v">yep.that.malcolm@gmail.com</span></div>
-      <div class="contact__item"><span class="k">Phone / WhatsApp</span><span class="v">+91 77188 16239</span></div>
-      <div class="contact__item"><span class="k">Instagram</span><span class="v">@yep.that.malcolm</span></div>
+      <div class="contact__item"><span class="k">Email</span><span class="v"><a href="mailto:yep.that.malcolm@gmail.com">yep.that.malcolm@gmail.com</a></span></div>
+      <div class="contact__item"><span class="k">Phone / WhatsApp</span><span class="v"><a href="https://wa.me/917718816239">+91 77188 16239</a></span></div>
+      <div class="contact__item"><span class="k">Instagram</span><span class="v"><a href="https://instagram.com/yep.that.malcolm">@yep.that.malcolm</a></span></div>
     </div>
 
     <div class="contact__socials">
-      <span>Spotify | Mal Griot</span>
-      <span>SoundCloud | mal-griot</span>
-      <span>malgriot.com</span>
+      <span><a href="https://open.spotify.com/artist/61bgVlMQw2S0t6d8mVPVIS">Spotify | Mal Griot</a></span>
+      <span><a href="https://soundcloud.com/mal-griot">SoundCloud | mal-griot</a></span>
+      <span><a href="https://malgriot.github.io/peace-and-love/">malgriot.com</a></span>
     </div>
 
     <div class="contact__foot">© 2026 Mal Griot. All rights reserved.</div>
