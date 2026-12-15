@@ -38,7 +38,7 @@ function renderChrome(active, base) {
     <div class="staggered-menu-wrapper">
       <header class="staggered-menu-header">
         <a href="${base}index.html" class="sm-logo"><img src="${base}img/brand/nav-mark-gold.png" alt="" class="sm-logo-img" width="22" height="22">Mal Griot</a>
-        <a href="${base}epk/Mal-Griot-EPK.pdf" class="sm-epk" download>Download EPK<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 21h16"/></svg></a>
+        <a href="${base}epk/Mal-Griot-EPK.pdf" class="sm-epk" download aria-label="Download the EPK (PDF)">EPK<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 21h16"/></svg></a>
         <button type="button" class="sm-toggle" aria-label="Open menu" aria-expanded="false">
           <span class="sm-toggle-text">Menu</span>
           <span class="sm-icon" aria-hidden="true">
