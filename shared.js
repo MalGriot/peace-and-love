@@ -23,12 +23,12 @@ function renderChrome(active, base) {
     ['about.html', 'About', 'about'],
     ['press.html', 'Press', 'press'],
     ['contact.html', 'Contact', 'contact'],
-    ['journal/index.html', 'Journal', 'journal'],
+    ['journal/self/index.html', 'Self', 'self'],
   ];
   const menuItemHtml = menuItems
     .map(([href, label, key], i) => `
       <li class="sm-panel-itemWrap">
-        <a class="sm-panel-item${key === active ? ' is-active' : ''}" href="${base}${href}" style="--sm-delay:${(i * 0.045).toFixed(3)}s">
+        <a class="sm-panel-item${key === active ? ' is-active' : ''}${key === 'self' ? ' sm-panel-item--self' : ''}" href="${base}${href}" style="--sm-delay:${(i * 0.045).toFixed(3)}s">
           <span class="sm-panel-itemLabel">${label}</span>
         </a>
       </li>`)

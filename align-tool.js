@@ -14,7 +14,7 @@
     .accordion.has-active .acc-item.is-active{flex:0 0 20vw !important;}
     .acc-item:hover .acc-item__photo{transform:none !important;}
     .acc-item__video{opacity:0 !important;}
-    .acc-item__title,.acc-item__soon,.acc-item__indicator,.acc-item__mute{display:none !important;}
+    .acc-item__title-row,.acc-item__soon,.acc-item__indicator,.acc-item__mute{display:none !important;}
     .align-drag{position:absolute;inset:0;pointer-events:auto;cursor:grab;z-index:50;}
     .align-drag.dragging{cursor:grabbing;}
     .align-crosshair{position:absolute;width:18px;height:18px;left:calc(var(--ax,50%) - 9px);top:calc(var(--ay,50%) - 9px);
@@ -241,7 +241,7 @@
   style.textContent = `
     .acc-item__video{opacity:0 !important;}
     .acc-item.is-playing .acc-item__photo{opacity:1 !important;}
-    .acc-item__title,.acc-item__soon,.acc-item__indicator,.acc-item__mute{display:none !important;}
+    .acc-item__title-row,.acc-item__soon,.acc-item__indicator,.acc-item__mute{display:none !important;}
     .align2-drag{position:absolute;inset:0;pointer-events:auto;cursor:grab;z-index:60;}
     .align2-drag.dragging{cursor:grabbing;}
     .align2-crosshair{position:absolute;width:18px;height:18px;left:calc(var(--ax,50%) - 9px);top:calc(var(--ay,50%) - 9px);

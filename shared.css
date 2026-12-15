@@ -2,7 +2,7 @@
    Each satellite page layers its own signature-texture styles on top of this.
    Palette/type: "Candlelit Velvet" brand kit (see MAL GRIOT BRAND KIT/). */
 
-@import url('https://fonts.googleapis.com/css2?family=Philosopher:wght@400;700&family=Inter:wght@100..900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Philosopher:wght@400;700&family=Inter:wght@100..900&family=Homemade+Apple&display=swap');
 
 :root{
   --ink: #12100f;
@@ -240,6 +240,13 @@ a{color:inherit}
   font-weight:calc(400 + (var(--effect,0) * 300));
   transform:translateX(calc(var(--effect,0) * 16px)) scale(calc(1 + var(--effect,0) * 0.1));
 }
+/* Self: its own hand, so it reads as something written into the menu */
+.sm-panel-item--self .sm-panel-itemLabel{
+  font-family:'Homemade Apple','Brush Script MT',cursive;
+  font-weight:400;
+  letter-spacing:.02em;
+}
+.sm-panel-item--self.is-active .sm-panel-itemLabel{font-weight:400}
 .sm-panel-item.is-active{
   border-bottom-color:var(--gold);
   box-shadow:inset 3px 0 0 0 var(--gold);
