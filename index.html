@@ -186,10 +186,10 @@
   .acc-item{
     position:relative;flex:1 1 0;width:auto;height:100%;overflow:visible;display:block;
     text-decoration:none;cursor:pointer;isolation:isolate;z-index:0;
-    transition:flex .6s cubic-bezier(.22,.9,.3,1);
+    transition:flex .7s cubic-bezier(.65,0,.35,1);
   }
-  .accordion.is-hovering .acc-item{flex:0 0 9vw}
-  .accordion.is-hovering .acc-item.is-active{flex:0 0 37vw}
+  .accordion.is-hovering .acc-item{flex:0 0 7vw}
+  .accordion.is-hovering .acc-item.is-active{flex:0 0 51vw}
   .acc-item.is-active{z-index:2}
 
   /* Opening a thumb bulges its frame past its own track on a curve - full
@@ -209,7 +209,7 @@
      top-to-bottom instead of side-by-side. */
   .acc-item__frame{
     position:absolute;inset:0;overflow:hidden;--bulge:0px;
-    transition:inset .6s cubic-bezier(.22,.9,.3,1),clip-path .6s cubic-bezier(.22,.9,.3,1);
+    transition:inset .7s cubic-bezier(.65,0,.35,1),clip-path .7s cubic-bezier(.65,0,.35,1);
     clip-path:polygon(
       calc(var(--bulge)*1) 0%, calc(var(--bulge)*.617) 12.5%, calc(var(--bulge)*.293) 25%, calc(var(--bulge)*.076) 37.5%, 0% 50%,
       calc(var(--bulge)*.076) 62.5%, calc(var(--bulge)*.293) 75%, calc(var(--bulge)*.617) 87.5%, calc(var(--bulge)*1) 100%,
@@ -384,8 +384,8 @@
       flex-direction:column;overflow:hidden;
     }
     .acc-item{flex:1 1 0 !important;width:100% !important;height:auto}
-    .accordion.is-hovering .acc-item{flex:0 0 9% !important}
-    .accordion.is-hovering .acc-item.is-active{flex:0 0 37% !important}
+    .accordion.is-hovering .acc-item{flex:0 0 7% !important}
+    .accordion.is-hovering .acc-item.is-active{flex:0 0 51% !important}
     .acc-item__frame{
       clip-path:polygon(
         0% calc(var(--bulge)*1), 12.5% calc(var(--bulge)*.617), 25% calc(var(--bulge)*.293), 37.5% calc(var(--bulge)*.076), 50% 0%,
