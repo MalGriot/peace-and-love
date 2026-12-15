@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<script>(function(){var t;try{t=localStorage.getItem('griotTheme');}catch(e){}if(t!=='light'&&t!=='dark'){var h=new Date().getHours();t=h>=7&&h<19?'light':'dark';}document.documentElement.setAttribute('data-theme',t);})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Self | Mal Griot</title>
+<meta name="description" content="Self: a wall in the Mal Griot Journal where unreleased lyrics, sayings and fragments accumulate. Different every visit.">
+<meta property="og:title" content="Self | Mal Griot">
+<meta property="og:description" content="A wall where unreleased lyrics, sayings and fragments accumulate. Different every visit.">
+<meta property="og:image" content="https://malgriot.github.io/peace-and-love/img/og/share-black.png">
+<meta property="og:url" content="https://malgriot.github.io/peace-and-love/journal/self/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://malgriot.github.io/peace-and-love/img/og/share-black.png">
+<link rel="canonical" href="https://malgriot.github.io/peace-and-love/journal/self/">
+<link rel="icon" href="../../img/brand/favicon.ico">
+<link rel="apple-touch-icon" href="../../img/brand/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&family=Cedarville+Cursive&family=Covered+By+Your+Grace&family=Gloria+Hallelujah&family=Homemade+Apple&family=Just+Me+Again+Down+Here&family=Kalam:wght@300&family=La+Belle+Aurore&family=Mansalva&family=Mrs+Saint+Delafield&family=Nothing+You+Could+Do&family=Over+the+Rainbow&family=Permanent+Marker&family=Pinyon+Script&family=Reenie+Beanie&family=Rock+Salt&family=Schoolbell&family=Sedgwick+Ave+Display&family=Shadows+Into+Light&family=Special+Elite&family=Waiting+for+the+Sunrise&family=Zeyada&display=swap">
+<link rel="stylesheet" href="../../shared.css">
+<link rel="stylesheet" href="self.css">
+</head>
+<body class="self-body">
+
+<a class="self-skip" href="#self-plain">Skip the wall and read every fragment as plain text</a>
+
+<div id="chrome-nav"></div>
+
+<h1 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Self</h1>
+
+<div class="self-room" id="self-room" tabindex="0" role="region" aria-label="Self, the wall. A visual arrangement that changes every visit; every fragment on it is also listed in the plain reading below.">
+  <div class="self-stage" id="self-stage" aria-hidden="true"></div>
+</div>
+
+<p class="self-status" id="self-status" aria-live="polite">gathering&hellip;</p>
+
+<button class="self-die" id="self-drift" type="button" aria-label="Drift: rearrange the wall">
+  <svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+    <defs>
+      <radialGradient id="self-die-bone" cx=".35" cy=".3" r=".9">
+        <stop offset="0" stop-color="#fbf6ea"/><stop offset=".6" stop-color="#e8dfcb"/><stop offset="1" stop-color="#bfb299"/>
+      </radialGradient>
+    </defs>
+    <path class="self-die__body" d="M18 6 C40 3 62 4 83 7 C93 9 96 16 95 28 C96 48 95 68 93 84 C91 94 84 96 72 95 C52 97 33 96 16 94 C7 92 4 85 5 74 C4 53 4 33 6 17 C7 9 11 7 18 6 Z" fill="url(#self-die-bone)" stroke="#5a4c3c" stroke-width="2.2"/>
+    <g class="self-die__pips" fill="#1d1916"></g>
+  </svg>
+</button>
+<a class="self-scrap self-scrap--plain" href="#self-plain">read it plainly</a>
+
+<section class="self-plain" id="self-plain" aria-labelledby="self-plain-h">
+  <div class="self-plain__inner">
+    <h2 id="self-plain-h">Self, read plainly</h2>
+    <p class="self-plain__note">Everything on the wall, untouched and in order. On the wall: drag paper and objects to see what is underneath, double-click (or double-tap) bare wall to make something fall out, click a line to see what it shares with others, then a red word to follow it. Move a light over the darker parts to find what's buried. <span id="self-plain-source"></span></p>
+    <div id="self-plain-list"></div>
+    <p class="self-plain__note" style="margin-top:32px"><a href="../index.html">&larr; Back to the Journal</a></p>
+  </div>
+</section>
+
+<div id="chrome-footer"></div>
+<div id="chrome-chat"></div>
+<div id="chrome-player"></div>
+
+<script src="../../shared.js"></script>
+<script src="../../chat.js"></script>
+<script>renderChrome('self', '../../');</script>
+<script src="self-parse.js"></script>
+<script src="self.js"></script>
+</body>
+</html>

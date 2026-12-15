@@ -1,0 +1,102 @@
+{
+  "_readme": "Everything Self pulls from. docs: link-shared Google Docs (docs with the same group share one section in the plain reading), read live on every visit (falls back to snapshot.json). fragments: lines added by hand, kept verbatim. images: photos, drawings, scans; kind is photo, art or drawing. See journal-data/README.md.",
+  "docs": [
+    {
+      "id": "1GJK_X4aMsYkC4M302A-wpzPF0nNe85cW08-7yfMcZVA",
+      "name": "Malcolloquialisms II",
+      "group": "Malcolloquialisms"
+    },
+    {
+      "id": "1ZsL2szyeeAyXfRAUchIJ_I2D0c3WTaKWNXjyqmGEnlg",
+      "name": "Malcolloquialisms III",
+      "group": "Malcolloquialisms"
+    },
+    {
+      "id": "1olk8eL5Mhmd6Pp5cMdFV9PiflZkPqH0GQeoEiHAT_P8",
+      "name": "lyrics, unreleased"
+    }
+  ],
+  "fragments": [],
+  "images": [
+    {
+      "src": "img/p-kgl-marko.jpg",
+      "alt": "Mal Griot on stage in a red outfit and round tinted sunglasses, mid-gesture with one hand raised, warm and cool stage light crossing a plaster wall behind him.",
+      "kind": "photo"
+    },
+    {
+      "src": "img/p-pp-09334.jpg",
+      "alt": "Mal Griot singing into a handheld microphone on a dim stage, blue and pink lights crossing a brick wall behind him.",
+      "kind": "photo"
+    },
+    {
+      "src": "img/p-pp-09603.jpg",
+      "alt": "Mal Griot standing with a hand drum beside a seated percussionist playing a djembe, pink and violet stage lighting.",
+      "kind": "photo"
+    },
+    {
+      "src": "img/p-sofar-bombay.jpg",
+      "alt": "Mal Griot singing at a keyboard rig in an intimate black-curtained room, a small seated audience listening, a hand-lettered 'Sofar' sign in the foreground.",
+      "kind": "photo"
+    },
+    {
+      "src": "img/p-face-paint.jpg",
+      "alt": "Close portrait of Mal Griot with white ritual-style dot and line paint on his face, neck, and hand, wearing a pale sleeveless shirt and a round pendant necklace.",
+      "kind": "photo"
+    },
+    {
+      "src": "img/p-studio-headphones.jpg",
+      "alt": "Mal Griot laughing at a home recording setup, wearing headphones next to a pop filter and condenser microphone.",
+      "kind": "photo"
+    },
+    {
+      "src": "img/p-outdoor-headscarf.jpg",
+      "alt": "Mal Griot shirtless outdoors in a patterned headscarf and round sunglasses, dense green foliage and blue sky behind him.",
+      "kind": "photo"
+    },
+    {
+      "src": "img/p-cafe-candid.jpg",
+      "alt": "Mal Griot smiling at a wooden table in a bright cafe, one hand resting near his face, other diners visible in the background.",
+      "kind": "photo"
+    },
+    {
+      "src": "img/p-sunset-profile.jpg",
+      "alt": "Side profile of Mal Griot looking toward a setting sun with a palm tree overhead, wearing a leaf-print shirt.",
+      "kind": "photo"
+    },
+    {
+      "src": "img/p-theater-bow.jpg",
+      "alt": "Mal Griot kneeling with a microphone at the front of a large theater cast taking a bow together, arms raised, blue stage lights above.",
+      "kind": "photo"
+    },
+    {
+      "src": "img/art-breathe.jpg",
+      "alt": "Cover art for breathe love d e e p",
+      "kind": "art"
+    },
+    {
+      "src": "img/art-free-fall.jpg",
+      "alt": "Cover art for Free Fall",
+      "kind": "art"
+    },
+    {
+      "src": "img/art-helicopter-man.jpg",
+      "alt": "Cover art for Helicopter Man",
+      "kind": "art"
+    },
+    {
+      "src": "img/art-i-tried-it.jpg",
+      "alt": "Cover art for I Tried It",
+      "kind": "art"
+    },
+    {
+      "src": "img/art-overmind.jpg",
+      "alt": "Cover art for The Call of the Jungle (Overmind)",
+      "kind": "art"
+    },
+    {
+      "src": "img/art-toxic-baby.jpg",
+      "alt": "Cover art for Toxic Baby",
+      "kind": "art"
+    }
+  ]
+}
