@@ -93,3 +93,16 @@
 .jr-prevnext a{color:var(--paper-dim);text-decoration:none}
 .jr-prevnext a:hover{color:var(--gold)}
 .jr-prevnext__archive{color:var(--brass) !important;text-transform:uppercase;letter-spacing:.08em;font-size:11px}
+
+/* the door to Self: a scrap, not a card */
+.jr-self{
+  display:inline-block;margin-top:30px;padding:12px 22px 14px;text-decoration:none;
+  background:#ece5d4;color:#221e1a;transform:rotate(-2.5deg);
+  box-shadow:0 2px 10px rgba(0,0,0,.35);
+  clip-path:polygon(1% 6%,24% 0,52% 5%,77% 1%,99% 8%,100% 55%,97% 95%,66% 100%,38% 94%,12% 100%,0 88%,2% 45%);
+  transition:transform .3s ease;
+}
+.jr-self:hover{transform:rotate(1.5deg) scale(1.03)}
+.jr-self:focus-visible{outline:2px solid var(--brass);outline-offset:4px}
+.jr-self__word{display:block;font:400 40px/1 'Homemade Apple','Brush Script MT',cursive}
+.jr-self__sub{display:block;margin-top:8px;font:400 19px/1 'Reenie Beanie','Comic Sans MS',cursive;opacity:.75}
