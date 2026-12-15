@@ -185,32 +185,40 @@
   }
   .acc-item{
     position:relative;flex:1 1 0;width:auto;height:100%;overflow:visible;display:block;
-    text-decoration:none;cursor:pointer;
+    text-decoration:none;cursor:pointer;isolation:isolate;z-index:0;
     transition:flex .6s cubic-bezier(.22,.9,.3,1);
   }
   .accordion.is-hovering .acc-item{flex:0 0 9vw}
   .accordion.is-hovering .acc-item.is-active{flex:0 0 37vw}
+  .acc-item.is-active{z-index:2}
 
   /* Opening a thumb bulges its frame past its own track on a curve - full
      width at the very top and bottom, curving out to its widest at the
      middle - like an eye opening, rather than a straight diagonal cut. The
      frame is a separate layer from .acc-item so it can bleed wider than its
-     flex track (negative inset) and paint over the neighbor it bulges into
-     (z-index), instead of clipping itself and exposing the page behind it.
-     Rotated 90deg on mobile (below): the bulge runs vertically there since
-     the stack runs top-to-bottom instead of side-by-side. */
+     flex track (negative inset) without clipping itself and exposing the
+     page behind it; isolation above scopes each thumb's own z-index layers
+     (scrim, title) to itself, so promoting the whole active .acc-item is
+     what paints its bulge over the neighbor it grows into, cleanly, with
+     nothing of the neighbor's leaking back on top. clip-path is defined
+     unconditionally - at --bulge:0 it's a plain rectangle matching the
+     frame's own box exactly - so going active animates the same shape from
+     flat to curved in step with the box growing, instead of the curve
+     snapping in while the box is still mid-resize. Rotated 90deg on mobile
+     (below): the bulge runs vertically there since the stack runs
+     top-to-bottom instead of side-by-side. */
   .acc-item__frame{
     position:absolute;inset:0;overflow:hidden;--bulge:0px;
-    transition:inset .6s cubic-bezier(.22,.9,.3,1);
-  }
-  .acc-item.is-active .acc-item__frame{
-    --bulge:48px;inset:0 calc(-1 * var(--bulge));z-index:2;
+    transition:inset .6s cubic-bezier(.22,.9,.3,1),clip-path .6s cubic-bezier(.22,.9,.3,1);
     clip-path:polygon(
       calc(var(--bulge)*1) 0%, calc(var(--bulge)*.617) 12.5%, calc(var(--bulge)*.293) 25%, calc(var(--bulge)*.076) 37.5%, 0% 50%,
       calc(var(--bulge)*.076) 62.5%, calc(var(--bulge)*.293) 75%, calc(var(--bulge)*.617) 87.5%, calc(var(--bulge)*1) 100%,
       calc(100% - var(--bulge)*1) 100%, calc(100% - var(--bulge)*.617) 87.5%, calc(100% - var(--bulge)*.293) 75%, calc(100% - var(--bulge)*.076) 62.5%, 100% 50%,
       calc(100% - var(--bulge)*.076) 37.5%, calc(100% - var(--bulge)*.293) 25%, calc(100% - var(--bulge)*.617) 12.5%, calc(100% - var(--bulge)*1) 0%
     );
+  }
+  .acc-item.is-active .acc-item__frame{
+    --bulge:48px;inset:0 calc(-1 * var(--bulge));
   }
 
   .acc-item__texbg{
@@ -378,14 +386,16 @@
     .acc-item{flex:1 1 0 !important;width:100% !important;height:auto}
     .accordion.is-hovering .acc-item{flex:0 0 9% !important}
     .accordion.is-hovering .acc-item.is-active{flex:0 0 37% !important}
-    .acc-item.is-active .acc-item__frame{
-      --bulge:22px;inset:calc(-1 * var(--bulge)) 0;z-index:2;
+    .acc-item__frame{
       clip-path:polygon(
         0% calc(var(--bulge)*1), 12.5% calc(var(--bulge)*.617), 25% calc(var(--bulge)*.293), 37.5% calc(var(--bulge)*.076), 50% 0%,
         62.5% calc(var(--bulge)*.076), 75% calc(var(--bulge)*.293), 87.5% calc(var(--bulge)*.617), 100% calc(var(--bulge)*1),
         100% calc(100% - var(--bulge)*1), 87.5% calc(100% - var(--bulge)*.617), 75% calc(100% - var(--bulge)*.293), 62.5% calc(100% - var(--bulge)*.076), 50% 100%,
         37.5% calc(100% - var(--bulge)*.076), 25% calc(100% - var(--bulge)*.293), 12.5% calc(100% - var(--bulge)*.617), 0% calc(100% - var(--bulge)*1)
       );
+    }
+    .acc-item.is-active .acc-item__frame{
+      --bulge:22px;inset:calc(-1 * var(--bulge)) 0;
     }
     /* closed thumbs are too short for the full cinematic gradient; a flat wash
        keeps every seam between stacked tiles even instead of a bright/dark line */
