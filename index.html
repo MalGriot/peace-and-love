@@ -184,11 +184,12 @@
     position:absolute;inset:0;display:flex;overflow:hidden;
   }
   .acc-item{
-    position:relative;flex:0 0 9vw;width:9vw;height:100%;overflow:hidden;display:block;
+    position:relative;flex:1 1 0;width:auto;height:100%;overflow:hidden;display:block;
     text-decoration:none;cursor:pointer;
     transition:flex .6s cubic-bezier(.22,.9,.3,1);
   }
-  .accordion.has-active .acc-item.is-active{flex:0 0 37vw}
+  .accordion.is-hovering .acc-item{flex:0 0 9vw}
+  .accordion.is-hovering .acc-item.is-active{flex:0 0 37vw}
 
   .acc-item__texbg{
     position:absolute;inset:-6%;background-size:cover;background-position:center;
@@ -645,11 +646,13 @@
 
     item.addEventListener('mouseenter', () => {
       if (stackedQuery.matches) return;
+      accordion.classList.add('is-hovering');
       activate();
     });
 
     item.addEventListener('mouseleave', () => {
       if (stackedQuery.matches) return;
+      accordion.classList.remove('is-hovering');
       deactivate();
     });
 
