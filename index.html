@@ -225,30 +225,32 @@
   }
   .acc-item.is-active .acc-item__photo{filter:grayscale(0) brightness(1);opacity:1}
   .acc-item.is-playing .acc-item__photo{opacity:0}
-  .acc-item:hover .acc-item__photo{transform:scale(1.04)}
+  .acc-item.is-active .acc-item__photo{transform:scale(1.04)}
 
   .acc-item[data-key="hosting"] .acc-item__photo{transform:scale(1.12) translateY(-5%)}
-  .acc-item[data-key="hosting"]:hover .acc-item__photo{transform:scale(1.16) translateY(-5%)}
-  .acc-item[data-key="soundbaths"]:hover .acc-item__photo{transform:scale(1.75)}
+  .acc-item[data-key="hosting"].is-active .acc-item__photo{transform:scale(1.16) translateY(-5%)}
+  .acc-item[data-key="soundbaths"].is-active .acc-item__photo{transform:scale(1.75)}
   .acc-item[data-key="soundscapes"] .acc-item__photo{transform:scale(1.18) translateY(-9%)}
-  .acc-item[data-key="soundscapes"]:hover .acc-item__photo{transform:scale(1.5);transform-origin:50% 28% !important}
+  .acc-item[data-key="soundscapes"].is-active .acc-item__photo{transform:scale(1.5);transform-origin:50% 28% !important}
   .acc-item[data-key="poetry"] .acc-item__photo{transform:scale(1.3)}
-  .acc-item[data-key="poetry"]:hover .acc-item__photo{transform:scale(1.36)}
+  .acc-item[data-key="poetry"].is-active .acc-item__photo{transform:scale(1.36)}
   .acc-item[data-key="acting"] .acc-item__photo{transform:scale(1.28)}
-  .acc-item[data-key="acting"]:hover .acc-item__photo{transform:scale(1.34)}
+  .acc-item[data-key="acting"].is-active .acc-item__photo{transform:scale(1.34)}
   .acc-item[data-key="voiceover"] .acc-item__photo{transform:scale(1.4)}
-  .acc-item[data-key="voiceover"]:hover .acc-item__photo{transform:scale(1.46)}
+  .acc-item[data-key="voiceover"].is-active .acc-item__photo{transform:scale(1.46)}
 
-  /* on-hover zoom focal points */
-  .acc-item[data-key="discography"]:hover .acc-item__photo{object-position:44% 15% !important;transform-origin:44% 15% !important}
-  .acc-item[data-key="performance"]:hover .acc-item__photo{object-position:51% 15% !important;transform-origin:51% 15% !important}
-  .acc-item[data-key="hosting"]:hover .acc-item__photo{transform-origin:72.1% 17% !important}
-  .acc-item[data-key="poetry"]:hover .acc-item__photo{transform-origin:50% 18% !important}
-  .acc-item[data-key="acting"]:hover .acc-item__photo{transform-origin:57% 19% !important}
-  .acc-item[data-key="voiceover"]:hover .acc-item__photo{transform-origin:41% 47% !important}
-  .acc-item[data-key="soundbaths"]:hover .acc-item__photo{transform-origin:44% 39% !important}
-  .acc-item[data-key="meditation"]:hover .acc-item__photo{transform-origin:50% 13% !important}
-  .acc-item[data-key="about"]:hover .acc-item__photo{transform-origin:41% 23% !important}
+  /* zoom focal points once a thumb is active - keyed on .is-active (not
+     :hover), so a tap-opened thumb (mobile, or the pointer having moved off
+     after opening it) gets the same framing as a currently-hovered one */
+  .acc-item[data-key="discography"].is-active .acc-item__photo{object-position:44% 15% !important;transform-origin:44% 15% !important}
+  .acc-item[data-key="performance"].is-active .acc-item__photo{object-position:51% 15% !important;transform-origin:51% 15% !important}
+  .acc-item[data-key="hosting"].is-active .acc-item__photo{transform-origin:72.1% 17% !important}
+  .acc-item[data-key="poetry"].is-active .acc-item__photo{transform-origin:50% 18% !important}
+  .acc-item[data-key="acting"].is-active .acc-item__photo{transform-origin:57% 19% !important}
+  .acc-item[data-key="voiceover"].is-active .acc-item__photo{transform-origin:41% 47% !important}
+  .acc-item[data-key="soundbaths"].is-active .acc-item__photo{transform-origin:44% 39% !important}
+  .acc-item[data-key="meditation"].is-active .acc-item__photo{transform-origin:50% 13% !important}
+  .acc-item[data-key="about"].is-active .acc-item__photo{transform-origin:41% 23% !important}
 
   .acc-item__video{
     position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
