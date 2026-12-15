@@ -32,12 +32,16 @@
       "p-studio-headphones": {
         "count": 1,
         "lastEntryIndex": 12
+      },
+      "p-cafe-candid": {
+        "count": 1,
+        "lastEntryIndex": 14
       }
     },
     "quotes": {
       "q-waves-of-life": {
-        "count": 1,
-        "lastEntryIndex": 0
+        "count": 2,
+        "lastEntryIndex": 14
       },
       "q-presence-first": {
         "count": 1,
@@ -105,11 +109,6 @@
   },
   "recent_themes": [
     [
-      "work ethic",
-      "honesty",
-      "craft"
-    ],
-    [
       "craft",
       "purpose",
       "music",
@@ -124,7 +123,12 @@
       "performance",
       "music",
       "stillness"
+    ],
+    [
+      "reflection",
+      "identity",
+      "about"
     ]
   ],
-  "entry_count": 14
+  "entry_count": 15
 }
