@@ -139,9 +139,8 @@
   }
   .home-mark:hover{transform:translateX(-50%) scale(1.12)}
   .home-mark__row{display:flex;align-items:center;gap:8px}
-  .home-mark__icon{width:22px;height:22px;filter:drop-shadow(0 2px 10px rgba(0,0,0,.5))}
-  .home-mark:hover .home-mark__icon{animation:record-spin 1.6s linear infinite}
-  @keyframes record-spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+  .home-mark__icon{width:22px;height:22px;filter:drop-shadow(0 2px 10px rgba(0,0,0,.5));animation:record-spin-cycle 9.4s linear infinite}
+  @keyframes record-spin-cycle{0%{transform:rotate(0)}68.1%{transform:rotate(360deg)}100%{transform:rotate(360deg)}}
   .home-mark__name{font-family:var(--font-display);font-size:clamp(16px,2vw,20px);letter-spacing:.16em;text-transform:uppercase;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.9),0 2px 10px rgba(0,0,0,.8),0 6px 22px rgba(0,0,0,.6)}
   .home-mark::before{
     content:'';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
@@ -182,23 +181,54 @@
   .home-bar a[data-tip]:hover::before{opacity:1}
 
   .accordion{
-    position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;
-    scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch;
+    position:absolute;inset:0;display:flex;overflow:hidden;background:#0b0a09;
   }
-  .accordion::-webkit-scrollbar{display:none}
   .acc-item{
-    position:relative;flex:0 0 20vw;width:20vw;height:100%;overflow:hidden;display:block;
-    text-decoration:none;cursor:pointer;
-    transition:flex .6s cubic-bezier(.22,.9,.3,1);
+    position:relative;flex:1 1 0;width:auto;height:100%;overflow:hidden;display:block;
+    text-decoration:none;cursor:pointer;--slant:0px;
+    clip-path:polygon(var(--slant) 0%, calc(100% - var(--slant)) 0%, 100% 100%, 0% 100%);
+    transition:flex .6s cubic-bezier(.22,.9,.3,1),clip-path .6s cubic-bezier(.22,.9,.3,1);
   }
-  .accordion.has-active .acc-item.is-active{flex:0 0 40vw}
+  /* Opening a thumb cuts its walls on a slant, like an eye opening; the other,
+     receding thumbs echo the same slant at a smaller scale. Rotated 90deg on
+     mobile (below) since the stack runs top-to-bottom there instead of
+     side-by-side. */
+  .accordion.is-hovering .acc-item{flex:0 0 9vw;--slant:10px}
+  .accordion.is-hovering .acc-item.is-active{flex:0 0 37vw;--slant:42px}
+
+  .acc-item__texbg{
+    position:absolute;inset:-6%;background-size:cover;background-position:center;
+    filter:saturate(.85) brightness(.48) url(#texbgMelt1);
+    opacity:1;transition:opacity .5s ease;
+  }
+  .acc-item:nth-of-type(2) .acc-item__texbg{filter:saturate(.85) brightness(.48) url(#texbgMelt2)}
+  .acc-item:nth-of-type(3) .acc-item__texbg{filter:saturate(.85) brightness(.48) url(#texbgMelt3)}
+  .acc-item:nth-of-type(4) .acc-item__texbg{filter:saturate(.85) brightness(.48) url(#texbgMelt2)}
+  .acc-item:nth-of-type(5) .acc-item__texbg{filter:saturate(.85) brightness(.48) url(#texbgMelt1)}
+  .acc-item:nth-of-type(6) .acc-item__texbg{filter:saturate(.85) brightness(.48) url(#texbgMelt3)}
+  .acc-item:nth-of-type(7) .acc-item__texbg{filter:saturate(.85) brightness(.48) url(#texbgMelt1)}
+  .acc-item:nth-of-type(8) .acc-item__texbg{filter:saturate(.85) brightness(.48) url(#texbgMelt2)}
+  .acc-item[data-tex="amber"] .acc-item__texbg{background-image:url(img/texture/amber.jpg)}
+  .acc-item[data-tex="indigo"] .acc-item__texbg{background-image:url(img/texture/indigo.jpg)}
+  .acc-item[data-tex="teal"] .acc-item__texbg{background-image:url(img/texture/teal.jpg)}
+  .acc-item[data-tex="wine"] .acc-item__texbg{background-image:url(img/texture/wine.jpg)}
+  .acc-item[data-tex="copper"] .acc-item__texbg{background-image:url(img/texture/copper.jpg)}
+  .acc-item[data-tex="slate"] .acc-item__texbg{background-image:url(img/texture/slate.jpg)}
+  .acc-item[data-tex="ember"] .acc-item__texbg{background-image:url(img/texture/ember.jpg)}
+  /* About reuses the Releases amber texture (only 7 source images for 8 tiles) but
+     mirrored and zoomed so the two closed tiles never read as the same background */
+  .acc-item[data-key="about"] .acc-item__texbg{transform:scaleX(-1) scale(1.4);background-position:30% 70%}
+  .acc-item__texbg::after{
+    content:'';position:absolute;inset:0;background:var(--gold);mix-blend-mode:color;opacity:.85;
+  }
+  .acc-item.is-active .acc-item__texbg{opacity:0}
 
   .acc-item__photo{
     position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
-    filter:grayscale(1) brightness(.55);
+    filter:grayscale(1) brightness(.55);opacity:0;
     transition:filter .5s ease,opacity .5s ease,transform 8s ease;
   }
-  .acc-item.is-active .acc-item__photo{filter:grayscale(0) brightness(1)}
+  .acc-item.is-active .acc-item__photo{filter:grayscale(0) brightness(1);opacity:1}
   .acc-item.is-playing .acc-item__photo{opacity:0}
   .acc-item:hover .acc-item__photo{transform:scale(1.04)}
 
@@ -262,7 +292,7 @@
 
   .acc-item__scrim{position:absolute;inset:0;background:linear-gradient(to top, rgba(8,7,6,.92) 0%, rgba(8,7,6,.5) 34%, rgba(8,7,6,.12) 62%);z-index:2}
 
-  .acc-item__title{
+  .acc-item__title-row{
     position:absolute;z-index:3;left:0;right:0;bottom:clamp(84px,13vh,118px);
     font-family:var(--font-display);font-weight:500;color:#fff;line-height:1.05;
     text-shadow:0 1px 4px rgba(0,0,0,.95),0 4px 16px rgba(0,0,0,.75),0 10px 34px rgba(0,0,0,.5);
@@ -270,10 +300,38 @@
     padding:0 0 0 clamp(10px,1.4vw,18px);font-size:clamp(15px,1.6vw,20px);letter-spacing:.04em;
     white-space:nowrap;transition:writing-mode 0s .1s;
   }
-  .accordion.has-active .acc-item.is-active .acc-item__title{
+  .accordion.has-active .acc-item.is-active .acc-item__title-row{
     writing-mode:horizontal-tb;transform:none;padding:0 clamp(18px,3vw,44px);
     font-size:clamp(22px,3.4vw,44px);transition:none;
     display:flex;align-items:center;gap:16px;
+  }
+  .acc-item__title{display:inline-block;animation:title-glow 12s ease-in-out infinite}
+  @keyframes title-glow{
+    0%,84%,100%{text-shadow:0 1px 4px rgba(0,0,0,.95),0 4px 16px rgba(0,0,0,.75),0 10px 34px rgba(0,0,0,.5)}
+    4%,10%{text-shadow:0 1px 4px rgba(0,0,0,.95),0 4px 16px rgba(0,0,0,.75),0 10px 34px rgba(0,0,0,.5),0 0 14px var(--gold),0 0 30px var(--gold)}
+    18%{text-shadow:0 1px 4px rgba(0,0,0,.95),0 4px 16px rgba(0,0,0,.75),0 10px 34px rgba(0,0,0,.5)}
+  }
+  .acc-item:nth-of-type(2) .acc-item__title{animation-delay:-1.5s}
+  .acc-item:nth-of-type(3) .acc-item__title{animation-delay:-3s}
+  .acc-item:nth-of-type(4) .acc-item__title{animation-delay:-4.5s}
+  .acc-item:nth-of-type(5) .acc-item__title{animation-delay:-6s}
+  .acc-item:nth-of-type(6) .acc-item__title{animation-delay:-7.5s}
+  .acc-item:nth-of-type(7) .acc-item__title{animation-delay:-9s}
+  .acc-item:nth-of-type(8) .acc-item__title{animation-delay:-10.5s}
+  .acc-item.is-active .acc-item__title{animation:none}
+
+  .acc-item__cta{
+    display:none;align-items:center;justify-content:center;flex:none;
+    width:0;height:0;opacity:0;overflow:hidden;border-radius:50%;
+    background:var(--gold);color:#141210;border:none;padding:0;margin:0;cursor:pointer;
+    transform:scale(.4);
+    transition:width .5s cubic-bezier(.34,1.56,.64,1),height .5s cubic-bezier(.34,1.56,.64,1),
+      opacity .3s ease,transform .5s cubic-bezier(.34,1.56,.64,1);
+  }
+  .acc-item__cta svg{width:16px;height:16px;display:block}
+  .accordion.has-active .acc-item.is-active.is-playing .acc-item__cta{display:inline-flex}
+  .accordion.has-active .acc-item.is-active.is-playing .acc-item__cta.is-grown{
+    width:38px;height:38px;opacity:1;transform:scale(1);
   }
   .acc-item__soon{
     position:absolute;z-index:3;left:clamp(18px,3vw,44px);bottom:clamp(48px,8vh,72px);
@@ -286,7 +344,6 @@
     bottom:calc(clamp(20px,4vh,40px) + 34px);
     font-size:11px;letter-spacing:.02em;line-height:1.45;color:rgba(255,255,255,.8);
     text-shadow:0 1px 3px rgba(0,0,0,.9);opacity:0;transition:opacity .3s ease .15s;
-    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
   }
   .accordion.has-active .acc-item.is-active .acc-item__blurb{opacity:1}
 
@@ -297,21 +354,34 @@
 
   /* stack vertically on narrow screens; tap expands height instead of width */
   @media (max-width:900px){
-    .accordion{flex-direction:column;overflow-x:hidden;overflow-y:auto}
-    .acc-item{flex:0 0 33.34vh !important;width:100% !important;height:33.34vh}
-    .accordion.has-active .acc-item.is-active{flex:0 0 50vh !important}
-    .acc-item__title{
+    .accordion{
+      --edge-clearance: calc(56px + 2 * clamp(16px,3vw,32px));
+      flex-direction:column;overflow:hidden;
+    }
+    .acc-item{
+      flex:0 0 9% !important;width:100% !important;height:9%;--slant:6px;
+      clip-path:polygon(0% 0%, 100% var(--slant), 100% calc(100% - var(--slant)), 0% 100%);
+    }
+    .accordion.has-active .acc-item.is-active{flex:0 0 37% !important;--slant:26px}
+    /* closed thumbs are too short for the full cinematic gradient; a flat wash
+       keeps every seam between stacked tiles even instead of a bright/dark line */
+    .acc-item__scrim{background:rgba(8,7,6,.58)}
+    .accordion.has-active .acc-item.is-active .acc-item__scrim{
+      background:linear-gradient(to top, rgba(8,7,6,.92) 0%, rgba(8,7,6,.5) 34%, rgba(8,7,6,.12) 62%, rgba(8,7,6,.12) 100%);
+    }
+    .acc-item__title-row{
       writing-mode:horizontal-tb;transform:none;
-      left:18px;right:18px;bottom:14px;font-size:16px;padding:0;
+      left:18px;right:var(--edge-clearance);bottom:14px;font-size:16px;padding:0;
       display:flex;align-items:center;gap:12px;
     }
-    .accordion.has-active .acc-item.is-active .acc-item__title{font-size:26px;padding:0;gap:12px}
+    .accordion.has-active .acc-item.is-active .acc-item__title-row{font-size:26px;padding:0;gap:12px}
+    .acc-item__cta{width:0;height:0}
+    .accordion.has-active .acc-item.is-active.is-playing .acc-item__cta.is-grown{width:32px;height:32px}
     .acc-item__indicator{width:26px;height:26px}
     .acc-item__mute{width:26px;height:26px}
     .acc-item__mute svg{width:13px;height:13px}
     .acc-item__soon{left:18px;bottom:44px}
-    .acc-item__blurb{left:18px;right:18px;bottom:60px}
-    .acc-item[data-key="about"] .acc-item__blurb{right:64px}
+    .acc-item__blurb{left:18px;right:var(--edge-clearance);bottom:60px}
     .home-mark{top:22px}
     .home-bar{
       top:auto;left:auto;transform:none;
@@ -364,7 +434,7 @@
       <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.72-.18-.6.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
     </a>
     <a href="https://soundcloud.com/mal-griot" target="_blank" rel="noopener" aria-label="SoundCloud" data-tip="SoundCloud">
-      <svg viewBox="0 0 40 24" fill="currentColor"><path d="M1 12.6c-.1 0-.2.1-.2.2l-.6 3.4.6 3.3c.1.1.1.2.2.2s.2-.1.2-.2l.7-3.3-.7-3.4c0-.1-.1-.2-.2-.2zM4 11.4c-.1 0-.3.1-.3.3l-.5 4.5.5 4.4c0 .2.2.3.3.3s.3-.1.3-.3l.6-4.4-.6-4.5c0-.2-.2-.3-.3-.3zm3-1c-.2 0-.4.2-.4.4l-.5 5.4.5 5.2c0 .2.2.4.4.4s.4-.2.4-.4l.6-5.2-.6-5.4c0-.2-.2-.4-.4-.4zm3.2.4c-.2 0-.4.2-.4.4l-.4 5 .4 4.9c0 .3.2.5.4.5.2 0 .4-.2.4-.5l.5-4.9-.5-5c0-.2-.2-.4-.4-.4zm3.4-.7c-.3 0-.5.2-.5.5l-.4 5.6.4 4.8c0 .3.2.5.5.5.2 0 .5-.2.5-.5l.4-4.8-.4-5.6c0-.3-.3-.5-.5-.5zm3.5-.2c-.3 0-.5.2-.5.5l-.3 5.8.3 4.7c0 .3.2.5.5.5.2 0 .5-.2.5-.5l.4-4.7-.4-5.8c0-.3-.3-.5-.5-.5zm3.7 1.9c-.3 0-.6.3-.6.6l-.3 4 .3 4.6c0 .3.3.6.6.6.3 0 .5-.3.5-.6l.4-4.6-.4-4c0-.3-.2-.6-.5-.6zm2.9-2.6c-1.3 0-2.5.4-3.4 1.1-.2-4.7-4-8.5-8.8-8.5-1.1 0-2.2.2-3.2.6-.4.2-.5.3-.5.6v14.7c0 .3.3.6.6.6h15.3c3 0 5.5-2.4 5.5-5.4 0-3-2.5-5.7-5.5-5.7z"/></svg>
+      <svg viewBox="0 1.5 30 21" fill="currentColor"><path d="M1 12.6c-.1 0-.2.1-.2.2l-.6 3.4.6 3.3c.1.1.1.2.2.2s.2-.1.2-.2l.7-3.3-.7-3.4c0-.1-.1-.2-.2-.2zM4 11.4c-.1 0-.3.1-.3.3l-.5 4.5.5 4.4c0 .2.2.3.3.3s.3-.1.3-.3l.6-4.4-.6-4.5c0-.2-.2-.3-.3-.3zm3-1c-.2 0-.4.2-.4.4l-.5 5.4.5 5.2c0 .2.2.4.4.4s.4-.2.4-.4l.6-5.2-.6-5.4c0-.2-.2-.4-.4-.4zm3.2.4c-.2 0-.4.2-.4.4l-.4 5 .4 4.9c0 .3.2.5.4.5.2 0 .4-.2.4-.5l.5-4.9-.5-5c0-.2-.2-.4-.4-.4zm3.4-.7c-.3 0-.5.2-.5.5l-.4 5.6.4 4.8c0 .3.2.5.5.5.2 0 .5-.2.5-.5l.4-4.8-.4-5.6c0-.3-.3-.5-.5-.5zm3.5-.2c-.3 0-.5.2-.5.5l-.3 5.8.3 4.7c0 .3.2.5.5.5.2 0 .5-.2.5-.5l.4-4.7-.4-5.8c0-.3-.3-.5-.5-.5zm3.7 1.9c-.3 0-.6.3-.6.6l-.3 4 .3 4.6c0 .3.3.6.6.6.3 0 .5-.3.5-.6l.4-4.6-.4-4c0-.3-.2-.6-.5-.6zm2.9-2.6c-1.3 0-2.5.4-3.4 1.1-.2-4.7-4-8.5-8.8-8.5-1.1 0-2.2.2-3.2.6-.4.2-.5.3-.5.6v14.7c0 .3.3.6.6.6h15.3c3 0 5.5-2.4 5.5-5.4 0-3-2.5-5.7-5.5-5.7z"/></svg>
     </a>
     <a href="https://www.linkedin.com/in/malgriot/" target="_blank" rel="noopener" aria-label="LinkedIn" data-tip="LinkedIn">
       <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.064 2.064 0 110-4.128 2.064 2.064 0 010 4.128zM7.119 20.452H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0z"/></svg>
@@ -381,69 +451,103 @@
     </a>
   </div>
 
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <!-- Slow feTurbulence/feDisplacementMap warp so closed thumbs' textures read as
+           melting and bubbling (like the warp-text effect on the Releases page) instead
+           of panning, which exposed hard edges when the layer moved past the tile. -->
+      <filter id="texbgMelt1" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.015 0.025" numOctaves="2" seed="2" result="n">
+          <animate attributeName="baseFrequency" values="0.012 0.02;0.022 0.03;0.012 0.02" dur="22s" repeatCount="indefinite"/>
+        </feTurbulence>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="16" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <filter id="texbgMelt2" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.018 0.03" numOctaves="2" seed="7" result="n">
+          <animate attributeName="baseFrequency" values="0.01 0.018;0.024 0.034;0.01 0.018" dur="26s" repeatCount="indefinite"/>
+        </feTurbulence>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="18" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <filter id="texbgMelt3" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.02 0.028" numOctaves="2" seed="13" result="n">
+          <animate attributeName="baseFrequency" values="0.014 0.024;0.026 0.036;0.014 0.024" dur="19s" repeatCount="indefinite"/>
+        </feTurbulence>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="14" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+    </defs>
+  </svg>
+
   <div class="accordion" id="accordion">
 
-    <a href="releases.html" class="acc-item" data-key="discography">
+    <a href="releases.html" class="acc-item" data-key="discography" data-tex="amber">
+      <div class="acc-item__texbg"></div>
       <img class="acc-item__photo" src="img/discography-home.jpg" alt="Mal Griot | music and discography" style="object-position:44% 40%;transform-origin:44% 40%">
       <video class="acc-item__video" src="video/music-hover.mp4" muted loop playsinline preload="none"></video>
       <div class="acc-item__scrim"></div>
-      <span class="acc-item__title">Releases<span class="acc-item__indicator"><span class="acc-item__timer" aria-hidden="true"><svg viewBox="0 0 32 32"><circle class="timer-track" cx="16" cy="16" r="13"/><circle class="timer-progress" cx="16" cy="16" r="13"/></svg></span><button class="acc-item__mute" type="button" aria-label="Unmute video"><svg viewBox="0 0 24 24"></svg></button></span></span>
+      <span class="acc-item__title-row"><button class="acc-item__cta" type="button" aria-label="Enter section"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button><span class="acc-item__title">Releases</span><span class="acc-item__indicator"><span class="acc-item__timer" aria-hidden="true"><svg viewBox="0 0 32 32"><circle class="timer-track" cx="16" cy="16" r="13"/><circle class="timer-progress" cx="16" cy="16" r="13"/></svg></span><button class="acc-item__mute" type="button" aria-label="Unmute video"><svg viewBox="0 0 24 24"></svg></button></span></span>
       <span class="acc-item__blurb">Afro-house, funk, and soul, spanning a full catalog from club-ready singles to the album <em>breathe love d e e p</em>. Stream it, or book the voice behind it.</span>
     </a>
 
-    <a href="live-sets.html" class="acc-item" data-key="performance">
+    <a href="live-sets.html" class="acc-item" data-key="performance" data-tex="ember">
+      <div class="acc-item__texbg"></div>
       <img class="acc-item__photo" src="img/performance-home.jpg" alt="Mal Griot performing live" style="object-position:51% 69%;transform-origin:51% 69%">
       <video class="acc-item__video" src="video/performance-hover.mp4" muted loop playsinline preload="none"></video>
       <div class="acc-item__scrim"></div>
-      <span class="acc-item__title">Live Sets<span class="acc-item__indicator"><span class="acc-item__timer" aria-hidden="true"><svg viewBox="0 0 32 32"><circle class="timer-track" cx="16" cy="16" r="13"/><circle class="timer-progress" cx="16" cy="16" r="13"/></svg></span><button class="acc-item__mute" type="button" aria-label="Unmute video"><svg viewBox="0 0 24 24"></svg></button></span></span>
+      <span class="acc-item__title-row"><button class="acc-item__cta" type="button" aria-label="Enter section"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button><span class="acc-item__title">Live Sets</span><span class="acc-item__indicator"><span class="acc-item__timer" aria-hidden="true"><svg viewBox="0 0 32 32"><circle class="timer-track" cx="16" cy="16" r="13"/><circle class="timer-progress" cx="16" cy="16" r="13"/></svg></span><button class="acc-item__mute" type="button" aria-label="Unmute video"><svg viewBox="0 0 24 24"></svg></button></span></span>
       <span class="acc-item__blurb">There are singers, and then there are ENTERTAINERS&hellip; You need a showman that will bring the heat and get the crowd moving. Guaranteed.</span>
     </a>
 
-    <a href="hosting.html" class="acc-item" data-key="hosting">
+    <a href="hosting.html" class="acc-item" data-key="hosting" data-tex="copper">
+      <div class="acc-item__texbg"></div>
       <img class="acc-item__photo" src="img/hosting-home.jpg" alt="Mal Griot hosting and MCing an event" style="object-position:72.1% 17%;transform-origin:72.1% 17%">
       <video class="acc-item__video" src="video/hosting-hover.mp4" muted loop playsinline preload="none"></video>
       <div class="acc-item__scrim"></div>
-      <span class="acc-item__title">Hosting<span class="acc-item__indicator"><span class="acc-item__timer" aria-hidden="true"><svg viewBox="0 0 32 32"><circle class="timer-track" cx="16" cy="16" r="13"/><circle class="timer-progress" cx="16" cy="16" r="13"/></svg></span><button class="acc-item__mute" type="button" aria-label="Unmute video"><svg viewBox="0 0 24 24"></svg></button></span></span>
+      <span class="acc-item__title-row"><button class="acc-item__cta" type="button" aria-label="Enter section"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button><span class="acc-item__title">Hosting</span><span class="acc-item__indicator"><span class="acc-item__timer" aria-hidden="true"><svg viewBox="0 0 32 32"><circle class="timer-track" cx="16" cy="16" r="13"/><circle class="timer-progress" cx="16" cy="16" r="13"/></svg></span><button class="acc-item__mute" type="button" aria-label="Unmute video"><svg viewBox="0 0 24 24"></svg></button></span></span>
       <span class="acc-item__blurb">Charismatic, quick-witted, sultry, and soulful. Your attendees don't want a talking mannequin. You need a host that does the most!</span>
     </a>
 
-    <a href="poetry.html" class="acc-item" data-key="poetry">
+    <a href="poetry.html" class="acc-item" data-key="poetry" data-tex="indigo">
+      <div class="acc-item__texbg"></div>
       <img class="acc-item__photo" src="img/poetry-home.jpg" alt="Mal Griot | spoken-word poetry" style="object-position:50% 81%;transform-origin:50% 81%">
       <video class="acc-item__video" src="video/poetry-hover.mp4" muted loop playsinline preload="none"></video>
       <div class="acc-item__scrim"></div>
-      <span class="acc-item__title">Poetry<span class="acc-item__indicator"><span class="acc-item__timer" aria-hidden="true"><svg viewBox="0 0 32 32"><circle class="timer-track" cx="16" cy="16" r="13"/><circle class="timer-progress" cx="16" cy="16" r="13"/></svg></span><button class="acc-item__mute" type="button" aria-label="Unmute video"><svg viewBox="0 0 24 24"></svg></button></span></span>
+      <span class="acc-item__title-row"><button class="acc-item__cta" type="button" aria-label="Enter section"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button><span class="acc-item__title">Poetry</span><span class="acc-item__indicator"><span class="acc-item__timer" aria-hidden="true"><svg viewBox="0 0 32 32"><circle class="timer-track" cx="16" cy="16" r="13"/><circle class="timer-progress" cx="16" cy="16" r="13"/></svg></span><button class="acc-item__mute" type="button" aria-label="Unmute video"><svg viewBox="0 0 24 24"></svg></button></span></span>
       <span class="acc-item__blurb">How language limits me when senses would explicitly expose my inner vision. Fathomless fantasies and emergent epiphanies for those who still read between the lines.</span>
     </a>
 
-    <a href="acting.html" class="acc-item" data-key="acting">
+    <a href="acting.html" class="acc-item" data-key="acting" data-tex="wine">
+      <div class="acc-item__texbg"></div>
       <img class="acc-item__photo" src="img/acting-home.jpg" alt="Mal Griot | on-camera and character acting" style="object-position:57% 62%;transform-origin:57% 62%">
       <video class="acc-item__video" src="video/acting-hover.mp4" muted loop playsinline preload="none" style="object-position:50% 0%"></video>
       <div class="acc-item__scrim"></div>
-      <span class="acc-item__title">Acting<span class="acc-item__indicator"><span class="acc-item__timer" aria-hidden="true"><svg viewBox="0 0 32 32"><circle class="timer-track" cx="16" cy="16" r="13"/><circle class="timer-progress" cx="16" cy="16" r="13"/></svg></span><button class="acc-item__mute" type="button" aria-label="Unmute video"><svg viewBox="0 0 24 24"></svg></button></span></span>
+      <span class="acc-item__title-row"><button class="acc-item__cta" type="button" aria-label="Enter section"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button><span class="acc-item__title">Acting</span><span class="acc-item__indicator"><span class="acc-item__timer" aria-hidden="true"><svg viewBox="0 0 32 32"><circle class="timer-track" cx="16" cy="16" r="13"/><circle class="timer-progress" cx="16" cy="16" r="13"/></svg></span><button class="acc-item__mute" type="button" aria-label="Unmute video"><svg viewBox="0 0 24 24"></svg></button></span></span>
       <span class="acc-item__blurb">Presence first, character follows. Commercials, character work, and film. Watch the reel, or cast Mal through DYT.</span>
     </a>
 
-    <a href="voiceover.html" class="acc-item" data-key="voiceover">
+    <a href="voiceover.html" class="acc-item" data-key="voiceover" data-tex="slate">
+      <div class="acc-item__texbg"></div>
       <img class="acc-item__photo" src="img/voiceover-home.jpg" alt="Mal Griot | voice acting and narration" style="object-position:41% 71%;transform-origin:41% 71%">
       <video class="acc-item__video" src="video/voiceover-hover.mp4" muted loop playsinline preload="none"></video>
       <div class="acc-item__scrim"></div>
-      <span class="acc-item__title">Voice Over<span class="acc-item__indicator"><span class="acc-item__timer" aria-hidden="true"><svg viewBox="0 0 32 32"><circle class="timer-track" cx="16" cy="16" r="13"/><circle class="timer-progress" cx="16" cy="16" r="13"/></svg></span><button class="acc-item__mute" type="button" aria-label="Unmute video"><svg viewBox="0 0 24 24"></svg></button></span></span>
+      <span class="acc-item__title-row"><button class="acc-item__cta" type="button" aria-label="Enter section"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button><span class="acc-item__title">Voice Over</span><span class="acc-item__indicator"><span class="acc-item__timer" aria-hidden="true"><svg viewBox="0 0 32 32"><circle class="timer-track" cx="16" cy="16" r="13"/><circle class="timer-progress" cx="16" cy="16" r="13"/></svg></span><button class="acc-item__mute" type="button" aria-label="Unmute video"><svg viewBox="0 0 24 24"></svg></button></span></span>
       <span class="acc-item__blurb">Audiobook narration, character voice, and book-trailer reads. Press play and hear <em>Forget Me Not</em>, out now on Audible.</span>
     </a>
 
-    <a href="wellness.html" class="acc-item" data-key="wellness">
+    <a href="wellness.html" class="acc-item" data-key="wellness" data-tex="teal">
+      <div class="acc-item__texbg"></div>
       <img class="acc-item__photo" src="img/soundbaths-home.jpg" alt="Mal Griot | sound baths, meditation, and soundscapes" style="object-position:44% 25%;transform-origin:44% 25%">
       <video class="acc-item__video" src="video/soundbaths-hover.mp4" muted loop playsinline preload="none"></video>
       <div class="acc-item__scrim"></div>
-      <span class="acc-item__title">Wellness<span class="acc-item__indicator"><span class="acc-item__timer" aria-hidden="true"><svg viewBox="0 0 32 32"><circle class="timer-track" cx="16" cy="16" r="13"/><circle class="timer-progress" cx="16" cy="16" r="13"/></svg></span><button class="acc-item__mute" type="button" aria-label="Unmute video"><svg viewBox="0 0 24 24"></svg></button></span></span>
+      <span class="acc-item__title-row"><button class="acc-item__cta" type="button" aria-label="Enter section"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button><span class="acc-item__title">Wellness</span><span class="acc-item__indicator"><span class="acc-item__timer" aria-hidden="true"><svg viewBox="0 0 32 32"><circle class="timer-track" cx="16" cy="16" r="13"/><circle class="timer-progress" cx="16" cy="16" r="13"/></svg></span><button class="acc-item__mute" type="button" aria-label="Unmute video"><svg viewBox="0 0 24 24"></svg></button></span></span>
       <span class="acc-item__blurb">Sound baths, guided meditation, and one-on-one soundscapes: sound and stillness practice built from the same voice behind the music.</span>
     </a>
 
-    <a href="about.html" class="acc-item" data-key="about">
+    <a href="about.html" class="acc-item" data-key="about" data-tex="amber">
+      <div class="acc-item__texbg"></div>
       <img class="acc-item__photo" src="img/about-home.jpg" alt="Portrait of Mal Griot" style="object-position:41% 23%;transform-origin:41% 23%">
       <video class="acc-item__video" src="video/about-hover.mp4" muted loop playsinline preload="none"></video>
       <div class="acc-item__scrim"></div>
-      <span class="acc-item__title">About<span class="acc-item__indicator"><span class="acc-item__timer" aria-hidden="true"><svg viewBox="0 0 32 32"><circle class="timer-track" cx="16" cy="16" r="13"/><circle class="timer-progress" cx="16" cy="16" r="13"/></svg></span><button class="acc-item__mute" type="button" aria-label="Unmute video"><svg viewBox="0 0 24 24"></svg></button></span></span>
+      <span class="acc-item__title-row"><button class="acc-item__cta" type="button" aria-label="Enter section"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button><span class="acc-item__title">About</span><span class="acc-item__indicator"><span class="acc-item__timer" aria-hidden="true"><svg viewBox="0 0 32 32"><circle class="timer-track" cx="16" cy="16" r="13"/><circle class="timer-progress" cx="16" cy="16" r="13"/></svg></span><button class="acc-item__mute" type="button" aria-label="Unmute video"><svg viewBox="0 0 24 24"></svg></button></span></span>
       <span class="acc-item__blurb">Just beyond the surface flow the waves of life. Behind the scenes beats a human heart with a hundred stories. Get to know the GRIOT.</span>
     </a>
 
@@ -462,17 +566,23 @@
   const items = document.querySelectorAll('.acc-item');
   accordion.classList.add('has-active');
 
+  const stackedQuery = window.matchMedia('(max-width:900px)');
+
   const ICON_UNMUTED = '<path d="M4 9v6h4l5 5V4L8 9H4z"/><path d="M15.5 8.5a4 4 0 010 7"/><path d="M18 6a7.5 7.5 0 010 12" style="fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round"/>';
   const ICON_MUTED = '<path d="M4 9v6h4l5 5V4L8 9H4z"/><path d="M15.5 9.5l5 5M20.5 9.5l-5 5" style="fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round"/>';
 
   const VIDEO_DELAY = 5000;
   const TIMER_CIRCUMFERENCE = 81.68; // 2 * PI * r(13)
 
+  const activators = [];
+  const deactivators = [];
+
   items.forEach((item) => {
     const video = item.querySelector('.acc-item__video');
     const muteBtn = item.querySelector('.acc-item__mute');
     const muteIcon = muteBtn.querySelector('svg');
     const timerProgress = item.querySelector('.timer-progress');
+    const ctaBtn = item.querySelector('.acc-item__cta');
     let playTimer = null;
     let ringFrame = null;
 
@@ -501,8 +611,22 @@
       ringFrame = requestAnimationFrame(step);
     };
 
-    item.addEventListener('mouseenter', () => {
-      items.forEach((i) => i.classList.remove('is-active', 'is-playing'));
+    const growCta = () => {
+      if (!ctaBtn) return;
+      ctaBtn.classList.remove('is-grown');
+      // double rAF so the 0-size state paints before the grow transition starts
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => ctaBtn.classList.add('is-grown'));
+      });
+    };
+
+    const activate = () => {
+      // Deactivate every other thumb through its OWN closure, so a timer or
+      // playing video that belongs to it actually gets cancelled/paused
+      // instead of just losing its CSS classes while it keeps running.
+      deactivators.forEach((otherDeactivate, idx) => {
+        if (items[idx] !== item) otherDeactivate();
+      });
       item.classList.add('is-active');
 
       clearTimeout(playTimer);
@@ -513,14 +637,31 @@
         item.classList.add('is-playing');
         video.currentTime = 0;
         video.play().catch(() => {});
+        growCta();
       }, VIDEO_DELAY);
-    });
+    };
 
-    item.addEventListener('mouseleave', () => {
+    const deactivate = () => {
       item.classList.remove('is-active', 'is-playing');
+      if (ctaBtn) ctaBtn.classList.remove('is-grown');
       clearTimeout(playTimer);
       video.pause();
       resetTimerRing();
+    };
+
+    activators.push(activate);
+    deactivators.push(deactivate);
+
+    item.addEventListener('mouseenter', () => {
+      if (stackedQuery.matches) return;
+      accordion.classList.add('is-hovering');
+      activate();
+    });
+
+    item.addEventListener('mouseleave', () => {
+      if (stackedQuery.matches) return;
+      accordion.classList.remove('is-hovering');
+      deactivate();
     });
 
     muteBtn.addEventListener('click', (e) => {
@@ -535,46 +676,20 @@
     });
 
     item.addEventListener('click', (e) => {
-      if (item.getAttribute('href') === '#') e.preventDefault();
+      if (item.getAttribute('href') === '#') { e.preventDefault(); return; }
+      if (!stackedQuery.matches) return;
+      if (e.target.closest('.acc-item__mute')) return;
+      if (!item.classList.contains('is-active')) {
+        // first tap: open the thumb and arm the auto-play timer, don't navigate yet
+        e.preventDefault();
+        activate();
+      }
+      // already active: let the tap follow the link (second tap enters the page)
     });
   });
 
-  // Idle auto-scroll: slowly ping-pong the strip end-to-end while nothing is hovered
-  const AUTO_SCROLL_SPEED = 26; // px/sec
-  const AUTO_SCROLL_END_PAUSE = 5000; // ms to rest at each end
-  const stackedQuery = window.matchMedia('(max-width:900px)');
-  let autoScrollDir = 1;
-  let autoScrollPaused = false;
-  let autoScrollLastTs = null;
-  let autoScrollEndPauseUntil = 0;
-
-  const stepAutoScroll = (ts) => {
-    if (autoScrollLastTs == null) autoScrollLastTs = ts;
-    const dt = (ts - autoScrollLastTs) / 1000;
-    autoScrollLastTs = ts;
-
-    if (!autoScrollPaused && ts >= autoScrollEndPauseUntil) {
-      const vertical = stackedQuery.matches;
-      const max = vertical
-        ? accordion.scrollHeight - accordion.clientHeight
-        : accordion.scrollWidth - accordion.clientWidth;
-      if (max > 0) {
-        const current = vertical ? accordion.scrollTop : accordion.scrollLeft;
-        let next = current + AUTO_SCROLL_SPEED * autoScrollDir * dt;
-        if (next >= max) { next = max; autoScrollDir = -1; autoScrollEndPauseUntil = ts + AUTO_SCROLL_END_PAUSE; }
-        else if (next <= 0) { next = 0; autoScrollDir = 1; autoScrollEndPauseUntil = ts + AUTO_SCROLL_END_PAUSE; }
-        if (vertical) accordion.scrollTop = next;
-        else accordion.scrollLeft = next;
-      }
-    }
-    requestAnimationFrame(stepAutoScroll);
-  };
-  requestAnimationFrame(stepAutoScroll);
-
-  accordion.addEventListener('mouseenter', () => { autoScrollPaused = true; });
-  accordion.addEventListener('mouseleave', () => { autoScrollPaused = false; autoScrollLastTs = null; });
-  accordion.addEventListener('touchstart', () => { autoScrollPaused = true; }, { passive: true });
-  accordion.addEventListener('touchend', () => { autoScrollPaused = false; autoScrollLastTs = null; });
+  // On mobile, Releases opens by default on load, same as hovering it on desktop.
+  if (stackedQuery.matches && activators[0]) activators[0]();
 </script>
 </body>
 </html>
