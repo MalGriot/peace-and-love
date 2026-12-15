@@ -1074,21 +1074,30 @@ function initStaggeredMenu() {
   });
 }
 
-// Manual light/dark toggle, nav panel. Defaults to following the visitor's
-// OS/browser scheme (no stored choice yet); once pressed, the pick is
-// persisted in localStorage and forced via data-theme on <html>, which wins
-// over prefers-color-scheme in shared.css. A tiny inline script in each
-// page's <head> applies any stored choice before first paint to avoid a
-// flash of the wrong theme.
+// Light/dark theme. With no stored choice, the theme follows the visitor's
+// local time of day (light 7:00-19:00, dark otherwise), stamped on <html> by
+// a tiny inline script in each page's <head> before first paint. Pressing the
+// nav switch (or "l") is a manual pick: it is persisted in localStorage
+// ('griotTheme') and wins over the time of day.
 function initThemeToggle() {
   const btn = document.querySelector('.theme-toggle');
   const root = document.documentElement;
-  const media = window.matchMedia('(prefers-color-scheme: light)');
+
+  function timeTheme() {
+    const h = new Date().getHours();
+    return h >= 7 && h < 19 ? 'light' : 'dark';
+  }
+
+  function hasManualPick() {
+    try {
+      const v = localStorage.getItem('griotTheme');
+      return v === 'light' || v === 'dark';
+    } catch (e) { return false; }
+  }
 
   function effectiveTheme() {
-    const stored = root.getAttribute('data-theme');
-    if (stored === 'light' || stored === 'dark') return stored;
-    return media.matches ? 'light' : 'dark';
+    const cur = root.getAttribute('data-theme');
+    return cur === 'light' || cur === 'dark' ? cur : timeTheme();
   }
 
   function reflect(theme) {
@@ -1107,9 +1116,15 @@ function initThemeToggle() {
   }
 
   reflect(effectiveTheme());
-  media.addEventListener('change', () => {
-    if (!root.getAttribute('data-theme')) reflect(effectiveTheme());
-  });
+  // Follow sunrise/sunset while the page stays open, unless the visitor chose.
+  setInterval(() => {
+    if (hasManualPick()) return;
+    const t = timeTheme();
+    if (root.getAttribute('data-theme') !== t) {
+      root.setAttribute('data-theme', t);
+      reflect(t);
+    }
+  }, 60000);
 
   if (btn) btn.addEventListener('click', toggleTheme);
 

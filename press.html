@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<script>(function(){try{var t=localStorage.getItem('griotTheme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<script>(function(){var t;try{t=localStorage.getItem('griotTheme');}catch(e){}if(t!=='light'&&t!=='dark'){var h=new Date().getHours();t=h>=7&&h<19?'light':'dark';}document.documentElement.setAttribute('data-theme',t);})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Press &amp; Updates | Mal Griot</title>
 <meta name="description" content="Press kit, bio, recent appearances, and release notes for Mal Griot, vocalist, spoken-word artist, MC/host, and voice actor.">

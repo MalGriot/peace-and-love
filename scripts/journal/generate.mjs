@@ -325,7 +325,7 @@ function renderEntry({ slug, dateStr, reflection, selection, links, prev, next }
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<script>(function(){try{var t=localStorage.getItem('griotTheme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<script>(function(){var t;try{t=localStorage.getItem('griotTheme');}catch(e){}if(t!=='light'&&t!=='dark'){var h=new Date().getHours();t=h>=7&&h<19?'light':'dark';}document.documentElement.setAttribute('data-theme',t);})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHtml(seoTitle)}</title>
 <meta name="description" content="${escapeHtml(description)}">
@@ -408,7 +408,7 @@ function renderArchive(entries) {
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<script>(function(){try{var t=localStorage.getItem('griotTheme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<script>(function(){var t;try{t=localStorage.getItem('griotTheme');}catch(e){}if(t!=='light'&&t!=='dark'){var h=new Date().getHours();t=h>=7&&h<19?'light':'dark';}document.documentElement.setAttribute('data-theme',t);})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Journal | Mal Griot</title>
 <meta name="description" content="A living scrapbook: photographs, poem fragments, old releases, and whatever's on repeat this week, from Mal Griot.">
