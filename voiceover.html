@@ -452,9 +452,29 @@
   background-repeat: no-repeat, no-repeat, repeat;
   background-attachment: fixed, fixed, fixed;
 }
+
+/* Dark brown panels wear the splash page's closed-thumb look: a dimmed, gold-toned
+   texture melted by the same slow SVG displacement warp (filters defined below the body tag) */
+.vo-player,.vo-card,.vo-book,.vo-attr,.vo-svc,.vo-step,.vo-brief-form{position:relative;isolation:isolate;overflow:hidden}
+.vo-player::before,.vo-card::before,.vo-book::before,.vo-attr::before,.vo-svc::before,.vo-step::before,.vo-brief-form::before{
+  content:'';position:absolute;inset:-6%;z-index:-1;pointer-events:none;
+  background-image:linear-gradient(rgba(8,7,6,.38),rgba(8,7,6,.38)),linear-gradient(rgba(224,178,106,.85),rgba(224,178,106,.85)),var(--tex,url(img/texture/ember.jpg));background-size:cover;background-position:center;background-blend-mode:normal,color,normal;
+  filter:saturate(.85) brightness(.48) url(#voMelt1);transition:filter .3s ease;
+}
+.vo-card:nth-child(3n+2)::before,.vo-attr:nth-child(even)::before{--tex:url(img/texture/wine.jpg);filter:saturate(.85) brightness(.48) url(#voMelt2)}
+.vo-card:nth-child(3n)::before,.vo-step:nth-child(even)::before{--tex:url(img/texture/amber.jpg);filter:saturate(.85) brightness(.48) url(#voMelt3)}
+.vo-book::before,.vo-svc:nth-child(even)::before{--tex:url(img/texture/copper.jpg);filter:saturate(.85) brightness(.48) url(#voMelt2)}
+.vo-brief-form::before{--tex:url(img/texture/slate.jpg)}
+.vo-card:hover::before,.vo-card.is-playing::before{filter:saturate(1) brightness(.6) url(#voMelt1)}
+@media (prefers-reduced-motion:reduce){.vo-player::before,.vo-card::before,.vo-book::before,.vo-attr::before,.vo-svc::before,.vo-step::before,.vo-brief-form::before{filter:saturate(.85) brightness(.48)}}
 </style>
 </head>
 <body class="vo-page">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<filter id="voMelt1" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.015 0.025" numOctaves="2" seed="2" result="n"><animate attributeName="baseFrequency" values="0.012 0.02;0.022 0.03;0.012 0.02" dur="22s" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="16" xChannelSelector="R" yChannelSelector="G"/></filter>
+<filter id="voMelt2" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.018 0.03" numOctaves="2" seed="7" result="n"><animate attributeName="baseFrequency" values="0.01 0.018;0.024 0.034;0.01 0.018" dur="26s" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="18" xChannelSelector="R" yChannelSelector="G"/></filter>
+<filter id="voMelt3" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.02 0.028" numOctaves="2" seed="13" result="n"><animate attributeName="baseFrequency" values="0.014 0.024;0.026 0.036;0.014 0.024" dur="19s" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="14" xChannelSelector="R" yChannelSelector="G"/></filter>
+</defs></svg>
 
 <div id="chrome-nav"></div>
 
