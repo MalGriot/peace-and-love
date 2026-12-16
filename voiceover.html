@@ -234,9 +234,14 @@
 .vo-tabpanel.is-active{display:block}
 .vo-tabpanel__note{text-align:center;color:var(--paper-faint);font-size:12.5px;margin:0 0 26px;max-width:56ch;margin-left:auto;margin-right:auto}
 
-.vo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-@media (max-width:900px){.vo-grid{grid-template-columns:repeat(2,1fr)}}
-@media (max-width:560px){.vo-grid{grid-template-columns:1fr}}
+.vo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.vo-card__thumb{display:none}
+@media (max-width:900px){
+  .vo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .vo-card{min-width:0}
+  .vo-card__thumb{display:block;flex:none;order:3;margin-left:auto;width:64px;height:64px;border-radius:8px;object-fit:cover;object-position:right center;background:#000}
+}
+@media (max-width:560px){.vo-grid{grid-template-columns:minmax(0,1fr)}}
 
 .vo-card{
   position:relative;background:#1c1815;border:1px solid rgba(239,230,216,.1);border-radius:12px;
@@ -244,7 +249,7 @@
   font-family:inherit;color:var(--paper-fixed);transition:border-color .2s ease,background .2s ease;
 }
 .vo-card:hover{border-color:rgba(224,178,106,.4);background:#221c19}
-.vo-card.is-playing{border-color:var(--gold);background:rgba(224,178,106,.08)}
+.vo-card.is-playing{border-color:var(--gold);background:#2b2217}
 .vo-card__play{
   flex:none;width:40px;height:40px;border-radius:999px;border:1px solid rgba(239,230,216,.28);
   display:flex;align-items:center;justify-content:center;color:var(--paper-fixed);transition:background .2s,border-color .2s,color .2s;
@@ -253,13 +258,19 @@
 .vo-card.is-playing .vo-card__play .ic-play{display:none}
 .vo-card.is-playing .vo-card__play .ic-pause{display:block}
 .vo-card__play .ic-pause{display:none}
-.vo-card__body{min-width:0}
+.vo-card__body{min-width:0;flex:1}
+.vo-card__title,.vo-card__by{display:block}
 .vo-card__title{font-size:14px;color:var(--paper-fixed);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vo-card__by{font-size:11.5px;color:var(--paper-fixed-dim);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vo-card__dur{position:absolute;top:14px;right:14px;font-size:10.5px;color:var(--paper-fixed-faint);font-variant-numeric:tabular-nums}
+@media (max-width:900px){
+  .vo-card__title,.vo-card__by{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:normal;word-break:normal}
+  .vo-card__title{line-height:1.25}
+  .vo-card__play{position:absolute;width:36px;height:36px;top:50%;right:30px;transform:translateY(-50%);z-index:1;background:rgba(18,16,15,.6);border-color:rgba(239,230,216,.6)}
+}
 
-.vo-book-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-@media (max-width:640px){.vo-book-grid{grid-template-columns:1fr}}
+.vo-book-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media (max-width:640px){.vo-book-grid{grid-template-columns:minmax(0,1fr)}}
 .vo-book{background:#1c1815;color:var(--paper-fixed);border:1px solid rgba(239,230,216,.1);border-radius:14px;overflow:hidden;transition:border-color .2s ease}
 .vo-book.is-playing{border-color:var(--gold)}
 .vo-book__art{position:relative;aspect-ratio:16/9;overflow:hidden;background:#000}
@@ -452,9 +463,29 @@
   background-repeat: no-repeat, no-repeat, repeat;
   background-attachment: fixed, fixed, fixed;
 }
+
+/* Dark brown panels wear the splash page's closed-thumb look: a dimmed, gold-toned
+   texture melted by the same slow SVG displacement warp (filters defined below the body tag) */
+.vo-player,.vo-card,.vo-book,.vo-attr,.vo-svc,.vo-step,.vo-brief-form{position:relative;isolation:isolate;overflow:hidden}
+.vo-player::before,.vo-card::before,.vo-book::before,.vo-attr::before,.vo-svc::before,.vo-step::before,.vo-brief-form::before{
+  content:'';position:absolute;inset:-6%;z-index:-1;pointer-events:none;
+  background-image:linear-gradient(rgba(8,7,6,.38),rgba(8,7,6,.38)),linear-gradient(rgba(224,178,106,.85),rgba(224,178,106,.85)),var(--tex,url(img/texture/ember.jpg));background-size:cover;background-position:center;background-blend-mode:normal,color,normal;
+  filter:saturate(.85) brightness(.48) url(#voMelt1);transition:filter .3s ease;
+}
+.vo-card:nth-child(3n+2)::before,.vo-attr:nth-child(even)::before{--tex:url(img/texture/wine.jpg);filter:saturate(.85) brightness(.48) url(#voMelt2)}
+.vo-card:nth-child(3n)::before,.vo-step:nth-child(even)::before{--tex:url(img/texture/amber.jpg);filter:saturate(.85) brightness(.48) url(#voMelt3)}
+.vo-book::before,.vo-svc:nth-child(even)::before{--tex:url(img/texture/copper.jpg);filter:saturate(.85) brightness(.48) url(#voMelt2)}
+.vo-brief-form::before{--tex:url(img/texture/slate.jpg)}
+.vo-card:hover::before,.vo-card.is-playing::before{filter:saturate(1) brightness(.6) url(#voMelt1)}
+@media (prefers-reduced-motion:reduce){.vo-player::before,.vo-card::before,.vo-book::before,.vo-attr::before,.vo-svc::before,.vo-step::before,.vo-brief-form::before{filter:saturate(.85) brightness(.48)}}
 </style>
 </head>
 <body class="vo-page">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<filter id="voMelt1" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.015 0.025" numOctaves="2" seed="2" result="n"><animate attributeName="baseFrequency" values="0.012 0.02;0.022 0.03;0.012 0.02" dur="22s" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="16" xChannelSelector="R" yChannelSelector="G"/></filter>
+<filter id="voMelt2" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.018 0.03" numOctaves="2" seed="7" result="n"><animate attributeName="baseFrequency" values="0.01 0.018;0.024 0.034;0.01 0.018" dur="26s" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="18" xChannelSelector="R" yChannelSelector="G"/></filter>
+<filter id="voMelt3" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.02 0.028" numOctaves="2" seed="13" result="n"><animate attributeName="baseFrequency" values="0.014 0.024;0.026 0.036;0.014 0.024" dur="19s" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="14" xChannelSelector="R" yChannelSelector="G"/></filter>
+</defs></svg>
 
 <div id="chrome-nav"></div>
 
@@ -845,8 +876,8 @@
     { num: 'Range', title: 'Intimate to cinematic, narrator to character', range: 'From a single narrator’s voice to a full cast of characters inside one read.', track: 'FuHX5wwS3JQ' },
     { num: 'Pace', title: 'Measured, rhythmic, conversational or dynamic', range: 'Phrasing built from years as a musician - where a line breathes and where it drives forward.', track: 'ncC3eutfCDo' }
   ];
-  var iconPlay = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
-  var iconPause = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
+  var iconPlay = '<svg class="ic-play" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+  var iconPause = '<svg class="ic-pause" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
 
   function fmtTime(s) {
     if (!isFinite(s) || s < 0) return '-:-';
@@ -1109,6 +1140,7 @@
     card.type = 'button';
     card.className = 'vo-card';
     card.innerHTML =
+      '<img class="vo-card__thumb" src="https://i.ytimg.com/vi/' + t.id + '/mqdefault.jpg" alt="" loading="lazy">' +
       '<span class="vo-card__play">' + iconPlay + iconPause + '</span>' +
       '<span class="vo-card__body"><span class="vo-card__title">' + t.title + '</span><span class="vo-card__by">' + t.by + '</span></span>';
     card.addEventListener('click', function () { togglePlay(t.id, t.title, t.by); });
