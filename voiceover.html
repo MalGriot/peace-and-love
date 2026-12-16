@@ -234,9 +234,14 @@
 .vo-tabpanel.is-active{display:block}
 .vo-tabpanel__note{text-align:center;color:var(--paper-faint);font-size:12.5px;margin:0 0 26px;max-width:56ch;margin-left:auto;margin-right:auto}
 
-.vo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-@media (max-width:900px){.vo-grid{grid-template-columns:repeat(2,1fr)}}
-@media (max-width:560px){.vo-grid{grid-template-columns:1fr}}
+.vo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.vo-card__thumb{display:none}
+@media (max-width:900px){
+  .vo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .vo-card{min-width:0}
+  .vo-card__thumb{display:block;flex:none;order:3;margin-left:auto;width:64px;height:64px;border-radius:8px;object-fit:cover;object-position:right center;background:#000}
+}
+@media (max-width:560px){.vo-grid{grid-template-columns:minmax(0,1fr)}}
 
 .vo-card{
   position:relative;background:#1c1815;border:1px solid rgba(239,230,216,.1);border-radius:12px;
@@ -244,7 +249,7 @@
   font-family:inherit;color:var(--paper-fixed);transition:border-color .2s ease,background .2s ease;
 }
 .vo-card:hover{border-color:rgba(224,178,106,.4);background:#221c19}
-.vo-card.is-playing{border-color:var(--gold);background:rgba(224,178,106,.08)}
+.vo-card.is-playing{border-color:var(--gold);background:#2b2217}
 .vo-card__play{
   flex:none;width:40px;height:40px;border-radius:999px;border:1px solid rgba(239,230,216,.28);
   display:flex;align-items:center;justify-content:center;color:var(--paper-fixed);transition:background .2s,border-color .2s,color .2s;
@@ -253,13 +258,19 @@
 .vo-card.is-playing .vo-card__play .ic-play{display:none}
 .vo-card.is-playing .vo-card__play .ic-pause{display:block}
 .vo-card__play .ic-pause{display:none}
-.vo-card__body{min-width:0}
+.vo-card__body{min-width:0;flex:1}
+.vo-card__title,.vo-card__by{display:block}
 .vo-card__title{font-size:14px;color:var(--paper-fixed);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vo-card__by{font-size:11.5px;color:var(--paper-fixed-dim);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vo-card__dur{position:absolute;top:14px;right:14px;font-size:10.5px;color:var(--paper-fixed-faint);font-variant-numeric:tabular-nums}
+@media (max-width:900px){
+  .vo-card__title,.vo-card__by{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:normal;word-break:normal}
+  .vo-card__title{line-height:1.25}
+  .vo-card__play{position:absolute;width:36px;height:36px;top:50%;right:30px;transform:translateY(-50%);z-index:1;background:rgba(18,16,15,.6);border-color:rgba(239,230,216,.6)}
+}
 
-.vo-book-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-@media (max-width:640px){.vo-book-grid{grid-template-columns:1fr}}
+.vo-book-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media (max-width:640px){.vo-book-grid{grid-template-columns:minmax(0,1fr)}}
 .vo-book{background:#1c1815;color:var(--paper-fixed);border:1px solid rgba(239,230,216,.1);border-radius:14px;overflow:hidden;transition:border-color .2s ease}
 .vo-book.is-playing{border-color:var(--gold)}
 .vo-book__art{position:relative;aspect-ratio:16/9;overflow:hidden;background:#000}
@@ -845,8 +856,8 @@
     { num: 'Range', title: 'Intimate to cinematic, narrator to character', range: 'From a single narrator’s voice to a full cast of characters inside one read.', track: 'FuHX5wwS3JQ' },
     { num: 'Pace', title: 'Measured, rhythmic, conversational or dynamic', range: 'Phrasing built from years as a musician - where a line breathes and where it drives forward.', track: 'ncC3eutfCDo' }
   ];
-  var iconPlay = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
-  var iconPause = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
+  var iconPlay = '<svg class="ic-play" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+  var iconPause = '<svg class="ic-pause" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
 
   function fmtTime(s) {
     if (!isFinite(s) || s < 0) return '-:-';
@@ -1109,6 +1120,7 @@
     card.type = 'button';
     card.className = 'vo-card';
     card.innerHTML =
+      '<img class="vo-card__thumb" src="https://i.ytimg.com/vi/' + t.id + '/mqdefault.jpg" alt="" loading="lazy">' +
       '<span class="vo-card__play">' + iconPlay + iconPause + '</span>' +
       '<span class="vo-card__body"><span class="vo-card__title">' + t.title + '</span><span class="vo-card__by">' + t.by + '</span></span>';
     card.addEventListener('click', function () { togglePlay(t.id, t.title, t.by); });
