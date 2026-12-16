@@ -59,20 +59,17 @@ function renderChrome(active, base) {
         <button type="button" class="sm-panel-close" aria-label="Close menu">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="4" x2="20" y2="20"/><line x1="20" y1="4" x2="4" y2="20"/></svg>
         </button>
+        <button type="button" class="theme-toggle" aria-pressed="false" aria-label="Switch to light mode">
+          <span class="theme-toggle__icon theme-toggle__icon--moon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M20.2 14.6A8.6 8.6 0 019.4 3.8a8.8 8.8 0 102.9 17.1 8.6 8.6 0 017.9-6.3z"/></svg>
+          </span>
+          <span class="theme-toggle__track"><span class="theme-toggle__thumb"></span></span>
+          <span class="theme-toggle__icon theme-toggle__icon--sun" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M4.4 4.4l1.7 1.7M17.9 17.9l1.7 1.7M2.5 12h2.4M19.1 12h2.4M4.4 19.6l1.7-1.7M17.9 6.1l1.7-1.7"/></svg>
+          </span>
+        </button>
         <a href="${base}epk/Mal-Griot-EPK.pdf" class="sm-panel-epk" download>Download the EPK (PDF)</a>
         <ul class="sm-panel-list">${menuItemHtml}</ul>
-        <div class="sm-theme">
-          <h3 class="sm-theme-title">Appearance</h3>
-          <button type="button" class="theme-toggle" aria-pressed="false" aria-label="Switch to light mode">
-            <span class="theme-toggle__icon theme-toggle__icon--moon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M20.2 14.6A8.6 8.6 0 019.4 3.8a8.8 8.8 0 102.9 17.1 8.6 8.6 0 017.9-6.3z"/></svg>
-            </span>
-            <span class="theme-toggle__track"><span class="theme-toggle__thumb"></span></span>
-            <span class="theme-toggle__icon theme-toggle__icon--sun" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M4.4 4.4l1.7 1.7M17.9 17.9l1.7 1.7M2.5 12h2.4M19.1 12h2.4M4.4 19.6l1.7-1.7M17.9 6.1l1.7-1.7"/></svg>
-            </span>
-          </button>
-        </div>
       </aside>
       <div class="sm-backdrop"></div>
     </div>`;
