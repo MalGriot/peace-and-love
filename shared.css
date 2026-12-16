@@ -148,7 +148,7 @@ a{color:inherit}
   text-decoration:none;color:var(--paper);font-weight:500;display:inline-flex;align-items:center;gap:9px;
   transition:transform .3s cubic-bezier(.22,.9,.3,1);
 }
-.sm-logo-img{width:22px;height:22px;display:block}
+.sm-logo-img{width:22px;height:22px;flex:0 0 22px;min-width:22px;display:block;object-fit:contain}
 .sm-logo:hover{transform:scale(1.08)}
 
 /* Menu toggle is deliberately theme-fixed (not var(--paper)/var(--ink)) - it
@@ -185,6 +185,10 @@ a{color:inherit}
 .sm-logo{flex:0 0 auto;white-space:nowrap}
 .sm-toggle{flex:0 0 auto}
 .sm-epk{flex:0 0 auto}
+.sm-dl-group{margin-left:auto;display:inline-flex;gap:8px;margin-right:10px}
+.sm-dl-group .sm-epk{margin:0}
+.sm-panel-epk + .sm-panel-epk{margin-top:-10px}
+@media (max-width:420px){.sm-dl-group{gap:6px;margin-right:8px}.sm-dl-group .sm-epk{padding:8px 10px;font-size:10.5px;letter-spacing:.08em}.sm-dl-group .sm-epk svg{display:none}.sm-dl-group + .sm-toggle .sm-toggle-text{display:none}.sm-dl-group + .sm-toggle{padding-left:14px;padding-right:14px}}
 @media (max-width:420px){.sm-epk{padding:8px 12px;margin-right:8px}}
 .sm-backdrop{position:fixed;inset:0;z-index:8;background:rgba(8,7,6,.5);opacity:0;pointer-events:none;transition:opacity .35s ease}
 .staggered-menu-wrapper.is-open .sm-backdrop{opacity:1;pointer-events:auto}

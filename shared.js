@@ -34,11 +34,20 @@ function renderChrome(active, base) {
       </li>`)
     .join('');
 
+  // Acting page offers headshot + CV downloads instead of the EPK.
+  const dlIcon = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 21h16"/></svg>';
+  const dlHeader = active === 'acting'
+    ? `<span class="sm-dl-group"><a href="${base}img/1722241513433.jpg" class="sm-epk" download aria-label="Download headshot">Headshot${dlIcon}</a><a href="${base}cv/Mal-Griot-CV.pdf" class="sm-epk" download aria-label="Download CV (PDF)">CV${dlIcon}</a></span>`
+    : `<a href="${base}epk/Mal-Griot-EPK.pdf" class="sm-epk" download aria-label="Download the EPK (PDF)">EPK${dlIcon}</a>`;
+  const dlPanel = active === 'acting'
+    ? `<a href="${base}img/1722241513433.jpg" class="sm-panel-epk" download>Download headshot</a><a href="${base}cv/Mal-Griot-CV.pdf" class="sm-panel-epk" download>Download CV (PDF)</a>`
+    : `<a href="${base}epk/Mal-Griot-EPK.pdf" class="sm-panel-epk" download>Download the EPK (PDF)</a>`;
+
   const navHtml = `
     <div class="staggered-menu-wrapper">
       <header class="staggered-menu-header">
         <a href="${base}index.html" class="sm-logo"><img src="${base}img/brand/nav-mark-gold.png" alt="" class="sm-logo-img" width="22" height="22">Mal Griot</a>
-        <a href="${base}epk/Mal-Griot-EPK.pdf" class="sm-epk" download aria-label="Download the EPK (PDF)">EPK<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 21h16"/></svg></a>
+        ${dlHeader}
         <button type="button" class="sm-toggle" aria-label="Open menu" aria-expanded="false">
           <span class="sm-toggle-text">Menu</span>
           <span class="sm-icon" aria-hidden="true">
@@ -68,7 +77,7 @@ function renderChrome(active, base) {
             <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M4.4 4.4l1.7 1.7M17.9 17.9l1.7 1.7M2.5 12h2.4M19.1 12h2.4M4.4 19.6l1.7-1.7M17.9 6.1l1.7-1.7"/></svg>
           </span>
         </button>
-        <a href="${base}epk/Mal-Griot-EPK.pdf" class="sm-panel-epk" download>Download the EPK (PDF)</a>
+        ${dlPanel}
         <ul class="sm-panel-list">${menuItemHtml}</ul>
       </aside>
       <div class="sm-backdrop"></div>
