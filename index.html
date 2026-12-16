@@ -193,16 +193,16 @@
 
   .acc-item__texbg{
     position:absolute;inset:-6%;background-size:cover;background-position:center;
-    filter:saturate(.85) brightness(.48) url(#texbgMelt1);
+    filter:saturate(.85) brightness(1) contrast(1.12) url(#texbgMelt1);
     opacity:1;transition:opacity .5s ease;
   }
-  .acc-item:nth-of-type(2) .acc-item__texbg{filter:saturate(.85) brightness(.48) url(#texbgMelt2)}
-  .acc-item:nth-of-type(3) .acc-item__texbg{filter:saturate(.85) brightness(.48) url(#texbgMelt3)}
-  .acc-item:nth-of-type(4) .acc-item__texbg{filter:saturate(.85) brightness(.48) url(#texbgMelt2)}
-  .acc-item:nth-of-type(5) .acc-item__texbg{filter:saturate(.85) brightness(.48) url(#texbgMelt1)}
-  .acc-item:nth-of-type(6) .acc-item__texbg{filter:saturate(.85) brightness(.48) url(#texbgMelt3)}
-  .acc-item:nth-of-type(7) .acc-item__texbg{filter:saturate(.85) brightness(.48) url(#texbgMelt1)}
-  .acc-item:nth-of-type(8) .acc-item__texbg{filter:saturate(.85) brightness(.48) url(#texbgMelt2)}
+  .acc-item:nth-of-type(2) .acc-item__texbg{filter:saturate(.85) brightness(1) contrast(1.12) url(#texbgMelt2)}
+  .acc-item:nth-of-type(3) .acc-item__texbg{filter:saturate(.85) brightness(1) contrast(1.12) url(#texbgMelt3)}
+  .acc-item:nth-of-type(4) .acc-item__texbg{filter:saturate(.85) brightness(1) contrast(1.12) url(#texbgMelt2)}
+  .acc-item:nth-of-type(5) .acc-item__texbg{filter:saturate(.85) brightness(1) contrast(1.12) url(#texbgMelt1)}
+  .acc-item:nth-of-type(6) .acc-item__texbg{filter:saturate(.85) brightness(1) contrast(1.12) url(#texbgMelt3)}
+  .acc-item:nth-of-type(7) .acc-item__texbg{filter:saturate(.85) brightness(1) contrast(1.12) url(#texbgMelt1)}
+  .acc-item:nth-of-type(8) .acc-item__texbg{filter:saturate(.85) brightness(1) contrast(1.12) url(#texbgMelt2)}
   .acc-item[data-tex="amber"] .acc-item__texbg{background-image:url(img/texture/amber.jpg)}
   .acc-item[data-tex="indigo"] .acc-item__texbg{background-image:url(img/texture/indigo.jpg)}
   .acc-item[data-tex="teal"] .acc-item__texbg{background-image:url(img/texture/teal.jpg)}
@@ -290,17 +290,22 @@
   .acc-item__scrim{position:absolute;inset:0;background:linear-gradient(to top, rgba(8,7,6,.92) 0%, rgba(8,7,6,.5) 34%, rgba(8,7,6,.12) 62%);z-index:2}
 
   .acc-item__title-row{
-    position:absolute;z-index:3;left:0;right:0;bottom:clamp(84px,13vh,118px);
+    position:absolute;z-index:3;left:50%;bottom:clamp(84px,13vh,118px);
     font-family:var(--font-display);font-weight:500;color:#fff;line-height:1.05;
     text-shadow:0 1px 4px rgba(0,0,0,.95),0 4px 16px rgba(0,0,0,.75),0 10px 34px rgba(0,0,0,.5);
-    writing-mode:vertical-rl;text-orientation:mixed;transform:rotate(180deg);
-    padding:0 0 0 clamp(10px,1.4vw,18px);font-size:clamp(15px,1.6vw,20px);letter-spacing:.04em;
-    white-space:nowrap;transition:writing-mode 0s .1s;
+    transform:translateX(-50%) rotate(-90deg);transform-origin:center;
+    display:flex;align-items:center;gap:16px;padding:0;
+    font-size:clamp(15px,1.6vw,20px);letter-spacing:.04em;
+    white-space:nowrap;
+    /* a monotonic ease-out (unlike the item's own springy flex curve, which
+       overshoots and settles back - fine for a width, but makes text wobble)
+       so the slide to the active position reads as one smooth glide */
+    transition:left .6s cubic-bezier(.33,1,.68,1),transform .6s cubic-bezier(.33,1,.68,1),
+      font-size .6s cubic-bezier(.33,1,.68,1);
   }
   .accordion.has-active .acc-item.is-active .acc-item__title-row{
-    writing-mode:horizontal-tb;transform:none;padding:0 clamp(18px,3vw,44px);
-    font-size:clamp(22px,3.4vw,44px);transition:none;
-    display:flex;align-items:center;gap:16px;
+    left:clamp(18px,3vw,44px);transform:translateX(0) rotate(0deg);
+    font-size:clamp(22px,3.4vw,44px);
   }
   .acc-item__title{display:inline-block;animation:title-glow 12s ease-in-out infinite}
   @keyframes title-glow{
@@ -338,7 +343,10 @@
   .accordion.has-active .acc-item.is-active .acc-item__soon{opacity:1}
   .acc-item__blurb{
     position:absolute;z-index:3;left:clamp(18px,3vw,44px);right:clamp(18px,3vw,44px);
-    bottom:calc(clamp(20px,4vh,40px) + 34px);
+    /* anchored just below the title's own bottom edge (not from the item's
+       bottom) and growing downward, so a 3+ line blurb never climbs back up
+       into the title instead of running out of room underneath it */
+    top:calc(100% - clamp(84px,13vh,118px) + 14px);
     font-size:11px;letter-spacing:.02em;line-height:1.45;color:rgba(255,255,255,.8);
     text-shadow:0 1px 3px rgba(0,0,0,.9);opacity:0;transition:opacity .3s ease .15s;
   }
@@ -365,11 +373,18 @@
       background:linear-gradient(to top, rgba(8,7,6,.92) 0%, rgba(8,7,6,.5) 34%, rgba(8,7,6,.12) 62%, rgba(8,7,6,.12) 100%);
     }
     .acc-item__title-row{
-      writing-mode:horizontal-tb;transform:none;
-      left:18px;right:var(--edge-clearance);bottom:14px;font-size:16px;padding:0;
-      display:flex;align-items:center;gap:12px;
+      transform:none;
+      /* centered on the full width of the thumb (not edge-clearance-trimmed,
+         which only the active/left-anchored state needs room for) so it
+         lines up on the same meridian as the fixed site logo above it */
+      left:0;right:0;bottom:14px;font-size:16px;padding:0;
+      display:flex;align-items:center;justify-content:center;gap:12px;
+      transition:left .5s ease,right .5s ease,font-size .5s ease,justify-content .5s ease;
     }
-    .accordion.has-active .acc-item.is-active .acc-item__title-row{font-size:26px;padding:0;gap:12px}
+    .accordion.has-active .acc-item.is-active .acc-item__title-row{
+      left:18px;right:var(--edge-clearance);
+      font-size:26px;padding:0;gap:12px;justify-content:flex-start;
+    }
     .acc-item__cta{width:0;height:0}
     .accordion.has-active .acc-item.is-active.is-playing .acc-item__cta.is-grown{width:32px;height:32px}
     .acc-item__indicator{width:26px;height:26px}
@@ -434,7 +449,7 @@
       <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.72-.18-.6.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
     </a>
     <a href="https://soundcloud.com/mal-griot" target="_blank" rel="noopener" aria-label="SoundCloud" data-tip="SoundCloud">
-      <svg viewBox="0 1.5 30 21" fill="currentColor"><path d="M1 12.6c-.1 0-.2.1-.2.2l-.6 3.4.6 3.3c.1.1.1.2.2.2s.2-.1.2-.2l.7-3.3-.7-3.4c0-.1-.1-.2-.2-.2zM4 11.4c-.1 0-.3.1-.3.3l-.5 4.5.5 4.4c0 .2.2.3.3.3s.3-.1.3-.3l.6-4.4-.6-4.5c0-.2-.2-.3-.3-.3zm3-1c-.2 0-.4.2-.4.4l-.5 5.4.5 5.2c0 .2.2.4.4.4s.4-.2.4-.4l.6-5.2-.6-5.4c0-.2-.2-.4-.4-.4zm3.2.4c-.2 0-.4.2-.4.4l-.4 5 .4 4.9c0 .3.2.5.4.5.2 0 .4-.2.4-.5l.5-4.9-.5-5c0-.2-.2-.4-.4-.4zm3.4-.7c-.3 0-.5.2-.5.5l-.4 5.6.4 4.8c0 .3.2.5.5.5.2 0 .5-.2.5-.5l.4-4.8-.4-5.6c0-.3-.3-.5-.5-.5zm3.5-.2c-.3 0-.5.2-.5.5l-.3 5.8.3 4.7c0 .3.2.5.5.5.2 0 .5-.2.5-.5l.4-4.7-.4-5.8c0-.3-.3-.5-.5-.5zm3.7 1.9c-.3 0-.6.3-.6.6l-.3 4 .3 4.6c0 .3.3.6.6.6.3 0 .5-.3.5-.6l.4-4.6-.4-4c0-.3-.2-.6-.5-.6zm2.9-2.6c-1.3 0-2.5.4-3.4 1.1-.2-4.7-4-8.5-8.8-8.5-1.1 0-2.2.2-3.2.6-.4.2-.5.3-.5.6v14.7c0 .3.3.6.6.6h15.3c3 0 5.5-2.4 5.5-5.4 0-3-2.5-5.7-5.5-5.7z"/></svg>
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M23.999 14.165c-.052 1.796-1.612 3.169-3.4 3.169h-8.18a.68.68 0 0 1-.675-.683V7.862a.747.747 0 0 1 .452-.724s.75-.513 2.333-.513a5.364 5.364 0 0 1 2.763.755 5.433 5.433 0 0 1 2.57 3.54c.282-.08.574-.121.868-.12.884 0 1.73.358 2.347.992s.948 1.49.922 2.373ZM10.721 8.421c.247 2.98.427 5.697 0 8.672a.264.264 0 0 1-.53 0c-.395-2.946-.22-5.718 0-8.672a.264.264 0 0 1 .53 0ZM9.072 9.448c.285 2.659.37 4.986-.006 7.655a.277.277 0 0 1-.55 0c-.331-2.63-.256-5.02 0-7.655a.277.277 0 0 1 .556 0Zm-1.663-.257c.27 2.726.39 5.171 0 7.904a.266.266 0 0 1-.532 0c-.38-2.69-.257-5.21 0-7.904a.266.266 0 0 1 .532 0Zm-1.647.77a26.108 26.108 0 0 1-.008 7.147.272.272 0 0 1-.542 0 27.955 27.955 0 0 1 0-7.147.275.275 0 0 1 .55 0Zm-1.67 1.769c.421 1.865.228 3.5-.029 5.388a.257.257 0 0 1-.514 0c-.21-1.858-.398-3.549 0-5.389a.272.272 0 0 1 .543 0Zm-1.655-.273c.388 1.897.26 3.508-.01 5.412-.026.28-.514.283-.54 0-.244-1.878-.347-3.54-.01-5.412a.283.283 0 0 1 .56 0Zm-1.668.911c.4 1.268.257 2.292-.026 3.572a.257.257 0 0 1-.514 0c-.241-1.262-.354-2.312-.023-3.572a.283.283 0 0 1 .563 0Z"/></svg>
     </a>
     <a href="https://www.linkedin.com/in/malgriot/" target="_blank" rel="noopener" aria-label="LinkedIn" data-tip="LinkedIn">
       <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.064 2.064 0 110-4.128 2.064 2.064 0 010 4.128zM7.119 20.452H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0z"/></svg>
@@ -567,11 +582,18 @@
   accordion.classList.add('has-active');
 
   const stackedQuery = window.matchMedia('(max-width:900px)');
+  // The floating chat button sits fixed bottom-right, on top of the About
+  // thumb (the only one it overlaps). Without this, moving the cursor onto
+  // the button fires a native mouseleave on About - since the button never
+  // moves but About's own width keeps animating under it, that reopens/
+  // recloses the thumb over and over, reading as a glitching hitbox.
+  const chatWidget = document.getElementById('chat');
 
   const ICON_UNMUTED = '<path d="M4 9v6h4l5 5V4L8 9H4z"/><path d="M15.5 8.5a4 4 0 010 7"/><path d="M18 6a7.5 7.5 0 010 12" style="fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round"/>';
   const ICON_MUTED = '<path d="M4 9v6h4l5 5V4L8 9H4z"/><path d="M15.5 9.5l5 5M20.5 9.5l-5 5" style="fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round"/>';
 
   const VIDEO_DELAY = 5000;
+  const WATCH_DURATION = 30000; // auto-close after this long watching, looping shorter clips to fill it
   const TIMER_CIRCUMFERENCE = 81.68; // 2 * PI * r(13)
 
   const activators = [];
@@ -584,6 +606,8 @@
     const timerProgress = item.querySelector('.timer-progress');
     const ctaBtn = item.querySelector('.acc-item__cta');
     let playTimer = null;
+    let watchTimer = null;
+    let leaveTimer = null;
     let ringFrame = null;
 
     const renderMuteIcon = () => {
@@ -621,16 +645,25 @@
     };
 
     const activate = () => {
+      // Already open (e.g. the cursor bounced off this thumb's own edge and
+      // right back in before the close grace period ran out): just cancel
+      // the pending close, don't restart the play/watch timers from zero.
+      if (item.classList.contains('is-active')) {
+        clearTimeout(leaveTimer);
+        return;
+      }
       // Deactivate every other thumb through its OWN closure, so a timer or
       // playing video that belongs to it actually gets cancelled/paused
       // instead of just losing its CSS classes while it keeps running.
       deactivators.forEach((otherDeactivate, idx) => {
         if (items[idx] !== item) otherDeactivate();
       });
+      clearTimeout(leaveTimer);
       accordion.classList.add('is-hovering');
       item.classList.add('is-active');
 
       clearTimeout(playTimer);
+      clearTimeout(watchTimer);
       resetTimerRing();
       runTimerRing();
 
@@ -639,6 +672,12 @@
         video.currentTime = 0;
         video.play().catch(() => {});
         growCta();
+        // loop (via the <video loop> attribute) fills out clips shorter than
+        // WATCH_DURATION; this just closes the thumb once that long is up.
+        watchTimer = setTimeout(() => {
+          accordion.classList.remove('is-hovering');
+          deactivate();
+        }, WATCH_DURATION);
       }, VIDEO_DELAY);
     };
 
@@ -646,6 +685,8 @@
       item.classList.remove('is-active', 'is-playing');
       if (ctaBtn) ctaBtn.classList.remove('is-grown');
       clearTimeout(playTimer);
+      clearTimeout(watchTimer);
+      clearTimeout(leaveTimer);
       video.pause();
       resetTimerRing();
     };
@@ -655,13 +696,25 @@
 
     item.addEventListener('mouseenter', () => {
       if (stackedQuery.matches) return;
+      clearTimeout(leaveTimer);
       activate();
     });
 
-    item.addEventListener('mouseleave', () => {
+    item.addEventListener('mouseleave', (e) => {
       if (stackedQuery.matches) return;
-      accordion.classList.remove('is-hovering');
-      deactivate();
+      // Don't treat crossing onto the chat button as leaving the thumb.
+      if (chatWidget && e.relatedTarget && chatWidget.contains(e.relatedTarget)) return;
+      // A short grace period before closing: right at the end thumb, the
+      // window's own edge is also the thumb's edge, so the cursor hitting
+      // that edge (OS cursor clamping, trackpad overshoot) can bounce the
+      // pointer in and out of the thumb several times in a few milliseconds.
+      // Without this, each bounce is a full close+reopen - the flex-basis
+      // transition restarting mid-flight reads as the hitbox "glitching".
+      clearTimeout(leaveTimer);
+      leaveTimer = setTimeout(() => {
+        accordion.classList.remove('is-hovering');
+        deactivate();
+      }, 140);
     });
 
     muteBtn.addEventListener('click', (e) => {
@@ -687,6 +740,20 @@
       // already active: let the tap follow the link (second tap enters the page)
     });
   });
+
+  // Mirror image of the chatWidget.contains() guard above: once the cursor
+  // actually leaves the button (not back onto About, which keeps it open
+  // via its own mouseenter), close About for real.
+  if (chatWidget) {
+    chatWidget.addEventListener('mouseleave', (e) => {
+      if (stackedQuery.matches) return;
+      const about = Array.prototype.find.call(items, (it) => it.dataset.key === 'about');
+      if (!about || about.contains(e.relatedTarget)) return;
+      const idx = Array.prototype.indexOf.call(items, about);
+      accordion.classList.remove('is-hovering');
+      deactivators[idx]();
+    });
+  }
 </script>
 </body>
 </html>
